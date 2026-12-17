@@ -10,6 +10,7 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 #tus{margin:28px 0 14px;width:170px;height:170px;border-radius:50%;border:0;background:var(--mavi);color:#fff;font-size:18px;font-weight:700;box-shadow:0 0 0 10px rgba(255,255,255,.06);cursor:pointer}
 #tus.acik{background:#c0392b;animation:nab 1.6s infinite}
 @keyframes nab{0%{box-shadow:0 0 0 0 rgba(255,255,255,.25)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}
+#ayar{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:0 0 12px;font-size:15px}#ayar label{display:flex;align-items:center;gap:8px}#ayar select{font-size:16px;padding:6px 8px;border-radius:8px;border:0}#ayar input{width:130px}
 #durum{opacity:.85;min-height:24px;text-align:center}
 #kayit{margin-top:18px;width:100%;background:var(--acik);color:#10223d;border-radius:14px;padding:14px;max-height:46vh;overflow:auto;font-size:15px}
 #kayit p{margin:0 0 8px}#kayit b{color:var(--mavi)}
@@ -18,6 +19,7 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 <header>İnovatifsan sesli danışman<small>Deneme sürümü, bilgi bankası sürüm 7</small></header>
 <main>
 <button id="tus">Görüşmeyi başlat</button>
+<div id="ayar"><label>Ses <select id="sesSec"><option value="Iapetus">Net erkek sesi</option><option value="Achird">Samimi erkek sesi</option><option value="Sadaltager">Bilgili erkek sesi</option><option value="Umbriel">Rahat erkek sesi</option><option value="Charon">Kalın erkek sesi</option></select></label><label>Ses düzeyi <input id="duzey" type="range" min="0" max="100" value="45"></label></div>
 <div id="durum">Butona basın ve konuşun.</div>
 <div id="kayit"><p>Görüşme yazısı burada görünecek.</p></div>
 </main>
@@ -25,11 +27,11 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 {
 const tus=document.getElementById('tus'),durum=document.getElementById('durum'),kayit=document.getElementById('kayit');
 const k=new URLSearchParams(location.search).get('k')||'';
-let ws=null,micCtx=null,akis=null,calCtx=null,siradaki=0,kaynaklar=[],satir=null,satirKim='';
+let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,siradaki=0,kaynaklar=[],satir=null,satirKim='';
 function yaz(kim,metin){if(!metin)return;if(satirKim!==kim||!satir){if(kayit.dataset.bos!=='0'){kayit.innerHTML='';kayit.dataset.bos='0'}satir=document.createElement('p');const b=document.createElement('b');b.textContent=kim+': ';satir.appendChild(b);satir.appendChild(document.createTextNode(''));kayit.appendChild(satir);satirKim=kim}satir.lastChild.textContent+=metin;kayit.scrollTop=kayit.scrollHeight}
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function cal(b){if(!calCtx)return;const ham=atob(b),n=ham.length/2,f=new Float32Array(n);for(let i=0;i<n;i++){let v=ham.charCodeAt(2*i)|(ham.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}
-const buf=calCtx.createBuffer(1,n,24000);buf.copyToChannel(f,0);const s=calCtx.createBufferSource();s.buffer=buf;s.connect(calCtx.destination);if(!calCtx)return;const t=Math.max(calCtx.currentTime+0.03,siradaki);s.start(t);siradaki=t+buf.duration;kaynaklar.push(s);s.onended=()=>{kaynaklar=kaynaklar.filter(x=>x!==s)}}
+const buf=calCtx.createBuffer(1,n,24000);buf.copyToChannel(f,0);const s=calCtx.createBufferSource();s.buffer=buf;s.connect(kazanc||calCtx.destination);if(!calCtx)return;const t=Math.max(calCtx.currentTime+0.03,siradaki);s.start(t);siradaki=t+buf.duration;kaynaklar.push(s);s.onended=()=>{kaynaklar=kaynaklar.filter(x=>x!==s)}}
 function sustur(){kaynaklar.forEach(s=>{try{s.stop()}catch(e){}});kaynaklar=[];siradaki=0}
 const isci=`class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.o=sampleRate/16000;this.t=0}process(i){const c=i[0][0];if(c){for(let j=0;j<c.length;j++){this.t+=1;if(this.t>=this.o){this.t-=this.o;const v=Math.max(-1,Math.min(1,c[j]));this.b.push(v<0?v*32768:v*32767)}}if(this.b.length>=1600){const a=new Int16Array(this.b);this.b=[];this.port.postMessage(a.buffer,[a.buffer])}}return true}}registerProcessor('p',P)`;
 const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
@@ -38,10 +40,10 @@ async function basla(){
 tus.disabled=true;durum.textContent='Bağlanıyor...';
 try{
 calCtx=new (window.AudioContext||window.webkitAudioContext)();micCtx=new (window.AudioContext||window.webkitAudioContext)();
-calCtx.resume();micCtx.resume();
+calCtx.resume();micCtx.resume();kazanc=calCtx.createGain();kazanc.gain.value=document.getElementById('duzey').value/100;kazanc.connect(calCtx.destination);
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Bu ekranda mikrofon kullanılamıyor. Linki Chrome\u2019da açın.');
 try{akis=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(me){throw new Error('Mikrofon izni verilmedi ('+me.name+'). Chrome\u2019da açıp izin verin.')}
-const r=await fetch('https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-token?k='+encodeURIComponent(k),{cache:'no-store'});const j=await r.json();
+const r=await fetch('https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-token?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(document.getElementById('sesSec').value),{cache:'no-store'});const j=await r.json();
 if(!j.token)throw new Error(j.hata||'Token alınamadı');
 await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([isci],{type:'text/javascript'})));
 ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(j.token));
@@ -58,8 +60,11 @@ if(s.outputTranscription)yaz('Danışman',s.outputTranscription.text);
 ws.onclose=e=>{if(!ws)return;bitir(e.code===1000?'Görüşme bitti.':'Bağlantı kapandı: '+(e.reason||e.code))};
 ws.onerror=()=>durum.textContent='Bağlantı hatası.';
 }catch(err){bitir('Hata: '+err.message)}}
-function bitir(msg){try{ws&&ws.close()}catch(e){}ws=null;sustur();if(akis)akis.getTracks().forEach(t=>t.stop());akis=null;try{micCtx&&micCtx.close()}catch(e){}micCtx=null;try{calCtx&&calCtx.close()}catch(e){}calCtx=null;
+function bitir(msg){try{ws&&ws.close()}catch(e){}ws=null;sustur();if(akis)akis.getTracks().forEach(t=>t.stop());akis=null;try{micCtx&&micCtx.close()}catch(e){}micCtx=null;try{calCtx&&calCtx.close()}catch(e){}calCtx=null;kazanc=null;
 tus.disabled=false;tus.classList.remove('acik');tus.textContent='Görüşmeyi başlat';durum.textContent=msg||'Görüşme bitti.';satir=null}
+document.getElementById('duzey').addEventListener('input',e=>{if(kazanc)kazanc.gain.value=e.target.value/100;try{localStorage.setItem('duzey',e.target.value)}catch(_){}});
+document.getElementById('sesSec').addEventListener('change',e=>{try{localStorage.setItem('ses',e.target.value)}catch(_){}});
+try{const a=localStorage.getItem('duzey'),b=localStorage.getItem('ses');if(a)document.getElementById('duzey').value=a;if(b)document.getElementById('sesSec').value=b}catch(_){}
 tus.addEventListener('click',()=>{if(ws)bitir('Görüşme bitti.');else basla()});
 }
 </script></body></html>
