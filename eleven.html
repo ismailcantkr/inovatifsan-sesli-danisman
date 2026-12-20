@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İnovatifsan sesli danışman (ElevenLabs deneme)</title>
+<style>
+:root{--mavi:#0b4ea2;--koyu:#08264d;--acik:#eaf2fc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--koyu);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;padding:18px 20px;font-weight:700;font-size:18px}
+header small{display:block;font-weight:400;opacity:.7;font-size:13px}
+main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-direction:column;align-items:center}
+#tus{margin:24px 0 12px;width:170px;height:170px;border-radius:50%;border:0;background:var(--mavi);color:#fff;font-size:18px;font-weight:700;box-shadow:0 0 0 10px rgba(255,255,255,.06);cursor:pointer}
+#tus.acik{background:#c0392b}
+#durum{opacity:.9;min-height:24px;text-align:center}
+.olcer{width:100%;margin-top:14px;font-size:13px;opacity:.85}
+.cubuk{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:4px}
+.cubuk i{display:block;height:100%;width:0;background:#5fd38d;transition:width .08s}
+label{display:block;width:100%;margin-top:14px;font-size:14px}
+input[type=range]{width:100%}
+#kayit{margin-top:16px;width:100%;background:var(--acik);color:#10223d;border-radius:14px;padding:14px;max-height:40vh;overflow:auto;font-size:15px}
+#kayit p{margin:0 0 8px}#kayit b{color:var(--mavi)}
+</style></head><body>
+<header>İnovatifsan sesli danışman<small>ElevenLabs deneme sürümü</small></header>
+<main>
+<button id="tus">Görüşmeyi başlat</button>
+<div id="durum">Butona basın, mikrofon izni verin ve konuşun.</div>
+<div class="olcer">Mikrofon seviyesi (konuşunca yeşil çubuk oynamalı)<div class="cubuk"><i id="mic"></i></div></div>
+<label>Ses düzeyi <input id="ses" type="range" min="0" max="100" value="70"></label>
+<div id="kayit"><p>Görüşme yazısı burada görünecek.</p></div>
+</main>
+<script type="module">
+import { Conversation } from 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm';
+const AJAN='agent_5501maacg7pmenjvpnh8pbkkq08r';
+const tus=document.getElementById('tus'),durum=document.getElementById('durum'),kayit=document.getElementById('kayit'),mic=document.getElementById('mic'),ses=document.getElementById('ses');
+let gorusme=null,olcum=null,bos=true;
+try{const s=localStorage.getItem('el_ses');if(s)ses.value=s}catch(e){}
+function yaz(kim,m){if(!m)return;if(bos){kayit.innerHTML='';bos=false}const p=document.createElement('p');const b=document.createElement('b');b.textContent=kim+': ';p.appendChild(b);p.appendChild(document.createTextNode(m));kayit.appendChild(p);kayit.scrollTop=kayit.scrollHeight}
+ses.addEventListener('input',()=>{try{localStorage.setItem('el_ses',ses.value)}catch(e){}if(gorusme)try{gorusme.setVolume({volume:ses.value/100})}catch(e){}});
+const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
+if(cerceve){durum.innerHTML='';const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='Mikrofon için sayfayı Chrome\u2019da açın';a.style.color='#9cd0ff';durum.appendChild(a)}
+async function basla(){
+ tus.disabled=true;durum.textContent='Mikrofon açılıyor...';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Bu ekranda mikrofon yok. Linki Chrome\u2019da açın.');
+  try{const a=await navigator.mediaDevices.getUserMedia({audio:true});a.getTracks().forEach(t=>t.stop())}catch(me){throw new Error('Mikrofon izni verilmedi ('+me.name+'). Adres çubuğundaki simgeden Mikrofon: İzin ver yapın.')}
+  durum.textContent='Bağlanıyor...';
+  gorusme=await Conversation.startSession({
+   agentId:AJAN,
+   connectionType:'websocket',
+   onConnect:()=>{durum.textContent='Bağlandı, konuşabilirsiniz.';tus.disabled=false;tus.classList.add('acik');tus.textContent='Görüşmeyi bitir'},
+   onDisconnect:()=>bitir('Görüşme bitti.'),
+   onError:(m)=>{durum.textContent='Hata: '+(m&&m.message?m.message:m)},
+   onMessage:(m)=>{if(!m)return;yaz(m.source==='user'?'Siz':'Danışman',m.message)},
+   onModeChange:(m)=>{if(gorusme)durum.textContent=m.mode==='speaking'?'Danışman konuşuyor...':'Dinliyor, konuşabilirsiniz.'}
+  });
+  try{gorusme.setVolume({volume:ses.value/100})}catch(e){}
+  olcum=setInterval(()=>{try{const v=gorusme.getInputVolume();mic.style.width=Math.min(100,Math.round(v*300))+'%'}catch(e){}},100);
+ }catch(err){bitir('Hata: '+err.message)}
+}
+function bitir(msg){clearInterval(olcum);olcum=null;mic.style.width='0';const g=gorusme;gorusme=null;try{g&&g.endSession()}catch(e){}tus.disabled=false;tus.classList.remove('acik');tus.textContent='Görüşmeyi başlat';durum.textContent=msg||'Görüşme bitti.'}
+tus.addEventListener('click',()=>{if(gorusme)bitir('Görüşme bitti.');else basla()});
+</script></body></html>
