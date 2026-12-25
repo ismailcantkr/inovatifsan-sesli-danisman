@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>WhatsApp Business'ta aç</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#08264d;color:#fff;padding:20px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:18px;margin:6px 0 2px}p{margin:4px 0;opacity:.8;font-size:14px}
+a.b,button{display:block;width:100%;max-width:480px;margin:10px 0 0;padding:16px;border-radius:12px;border:0;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+a.b{background:#1faa59;color:#fff}a.i{background:#0b4ea2}button{background:#eaf2fc;color:#10223d}
+pre{width:100%;max-width:480px;background:#eaf2fc;color:#10223d;border-radius:12px;padding:14px;white-space:pre-wrap;font:15px/1.5 inherit;margin:16px 0 0}
+</style></head><body>
+<h1 id="kime">Mesaj hazır</h1><p>Açılan ekranda yalnız gönder tuşuna basmanız yeterli.</p>
+<a class="b" id="is">WhatsApp Business'ta aç</a>
+<a class="b i" id="wa">Açılmazsa buradan deneyin</a>
+<button id="kop">Mesajı kopyala</button>
+<pre id="m"></pre>
+<script>
+{
+/* Numara ve mesaj adresin # sonrasında gelir; bu kısım sunucuya gönderilmez. */
+const h=decodeURIComponent(location.hash.slice(1)),i=h.indexOf('|');
+const tel=(i<0?h:h.slice(0,i)).replace(/\D/g,''),msj=i<0?'':h.slice(i+1);
+const e=encodeURIComponent(msj),wa='https://wa.me/'+tel+'?text='+e;
+document.getElementById('kime').textContent='+'+tel+' için mesaj hazır';
+document.getElementById('m').textContent=msj;
+document.getElementById('wa').href=wa;
+const niyet='intent://send?phone='+tel+'&text='+e+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url='+encodeURIComponent(wa)+';end';
+document.getElementById('is').href=/Android/i.test(navigator.userAgent)?niyet:wa;
+document.getElementById('kop').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(msj);ev.target.textContent='Kopyalandı'}catch(x){ev.target.textContent='Kopyalanamadı'}});
+if(tel&&/Android/i.test(navigator.userAgent))setTimeout(()=>{location.href=niyet},300);
+}
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sesli danışman yazılı sınama</title></head>
+<body style="font:14px/1.5 monospace;padding:12px">
+<div id="ozet">çalışıyor</div><pre id="log" style="white-space:pre-wrap"></pre>
+<script>
+{
+/* Mikrofonsuz sınama: sorular yazıyla gönderilir; cevap yazısı, araç çağrıları ve sesin geliş hızı ölçülür.
+   ?k=anahtar&s=soru1|soru2&g=1 (g=1 ise bilgi talebi n8n'e gerçekten iletilir) */
+const prm=new URLSearchParams(location.search),k=prm.get('k')||'',sorular=(prm.get('s')||'Merhaba').split('|'),gercek=prm.get('g')==='1',m0=parseInt(prm.get('m')||'0',10)||0;
+const UC='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-token',ISLEM='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-islem';
+const log=document.getElementById('log'),ozet=document.getElementById('ozet');
+const yaz=t=>{log.textContent+=t+'\n'};
+const son={turlar:[],arac:[],hata:'',model:'',talimat:0,bitti:false};window.SON=son;
+(async()=>{
+try{
+const j=await (await fetch(UC+'?k='+encodeURIComponent(k)+'&ses=Achird&m='+m0,{cache:'no-store'})).json();
+son.model=j.model||'';son.talimat=j.talimat||0;son.surum=j.surum||'';
+if(!j.token){son.hata='token: '+(j.hata||'yok');throw new Error(son.hata)}
+const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(j.token));
+let sira=-1,tur=null,dokum=[];
+const sor=()=>{sira++;if(sira>=sorular.length){son.bitti=true;ozet.textContent='BITTI '+JSON.stringify(son);try{ws.close()}catch(e){}return}
+tur={soru:sorular[sira],cevap:'',t0:performance.now(),ilk:0,sesSn:0,sure:0,enUzunAra:0,sonParca:0,parca:0};son.turlar.push(tur);dokum.push({kim:'Siz',metin:tur.soru});
+ws.send(JSON.stringify({realtimeInput:{text:tur.soru}}))};
+ws.onopen=()=>ws.send(JSON.stringify({setup:{model:j.model}}));
+ws.onmessage=async e=>{const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
+if(d.setupComplete){yaz('hazır: '+j.model);sor();return}
+if(d.toolCall){const c=[];(d.toolCall.functionCalls||[]).forEach(f=>{son.arac.push({ad:f.name,args:f.args});yaz('ARAÇ '+JSON.stringify(f));
+if(gercek&&f.name==='bilgi_gonder'){const a=f.args||{};fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'gonder',oturum:'sinama-'+Date.now().toString(36),kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',yazi:dokum.slice(-40)})})}).then(r=>r.text()).then(t=>{son.gonder=t.slice(0,200);yaz('n8n: '+t.slice(0,200))}).catch(x=>{son.gonder='hata '+x.message})}
+c.push({id:f.id,name:f.name,response:{sonuc:'Talep kaydedildi.'}})});ws.send(JSON.stringify({toolResponse:{functionResponses:c}}));return}
+const c=d.serverContent;if(!c||!tur)return;
+if(c.groundingMetadata)tur.arama=true;
+if(c.outputTranscription)tur.cevap+=c.outputTranscription.text;
+((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data){const n=performance.now();if(!tur.ilk)tur.ilk=Math.round(n-tur.t0);else tur.enUzunAra=Math.max(tur.enUzunAra,Math.round(n-tur.sonParca));tur.sonParca=n;tur.parca++;tur.sesSn+=atob(p.inlineData.data).length/48000}});
+if(c.turnComplete){tur.sure=Math.round(performance.now()-tur.t0-tur.ilk)/1000;tur.sesSn=Math.round(tur.sesSn*10)/10;dokum.push({kim:'Danışman',metin:tur.cevap});yaz('S: '+tur.soru+'\nC: '+tur.cevap+'\n   ilk ses '+tur.ilk+' ms, ses '+tur.sesSn+' sn, geliş '+tur.sure+' sn, en uzun ara '+tur.enUzunAra+' ms, parça '+tur.parca+(tur.arama?', arama var':''));setTimeout(sor,600)}};
+ws.onclose=e=>{if(!son.bitti){son.hata='kapandı '+e.code+' '+e.reason;ozet.textContent='HATA '+JSON.stringify(son)}};
+}catch(err){son.hata=son.hata||err.message;ozet.textContent='HATA '+JSON.stringify(son)}
+})();
+}
+</script></body></html>
