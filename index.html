@@ -44,11 +44,14 @@ async function tokenAl(m){
 const r=await fetch(UC+'?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(sesSec.value)+'&m='+m+(bekle?'&b='+encodeURIComponent(bekle):''),{cache:'no-store'});
 try{return await r.json()}catch(e){return{hata:'Sunucu cevabı okunamadı ('+r.status+')'}}}
 function baglan(j,m){
-sesGeldi=false;let hazir=false,gecti=false;
+sesGeldi=false;let hazir=false,gecti=false,kapali=false;
 const s=new WebSocket(WSU+encodeURIComponent(j.token));ws=s;
 /* Bu model açılamazsa (kota, erişim ya da 7 saniyede hazır olmama) sıradaki modele geçilir. */
-const yedek=async()=>{if(gecti)return;gecti=true;tus.disabled=true;durum.textContent='Bağlanıyor...';
-try{const y=await tokenAl(m+1);if(ws!==s||!acik||hazir)return;if(y.token){s.onclose=null;try{s.close()}catch(e){}baglan(y,m+1);return}bitir('Hata: '+(y.hata||'Token alınamadı'))}catch(err){if(ws===s&&!hazir)bitir('Hata: '+err.message)}};
+const yedek=async()=>{if(gecti)return;gecti=true;tus.disabled=true;tus.classList.remove('acik');durum.textContent='Bağlanıyor...';
+try{const y=await tokenAl(m+1);if(ws!==s||!acik)return;
+if(hazir&&!kapali){gecti=false;return}
+if(y.token){s.onclose=null;try{s.close()}catch(e){}baglan(y,m+1);return}
+bitir('Hata: '+(y.hata||'Token alınamadı'))}catch(err){if(ws===s&&acik&&!(hazir&&!kapali))bitir('Hata: '+err.message)}};
 const sayac=setTimeout(()=>{if(ws===s&&acik&&!hazir&&j.sonraki)yedek()},7000);
 s.onopen=()=>s.send(JSON.stringify({setup:{model:j.model}}));
 s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
@@ -60,9 +63,8 @@ if(c.interrupted)sustur();
 if(c.inputTranscription)yaz('Siz',c.inputTranscription.text);
 if(c.outputTranscription)yaz('Danışman',c.outputTranscription.text);
 ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)cal(p.inlineData.data)})};
-s.onclose=e=>{clearTimeout(sayac);if(ws!==s)return;
-if(acik&&!sesGeldi&&j.sonraki&&!gecti){yedek();return}
-if(gecti&&!hazir)return;
+s.onclose=e=>{clearTimeout(sayac);kapali=true;if(ws!==s)return;
+if(acik&&!sesGeldi&&j.sonraki){yedek();return}
 bitir(e.code===1000?'Görüşme bitti.':'Bağlantı kapandı: '+(e.reason||e.code))};
 s.onerror=()=>{}}
 async function basla(){
