@@ -56,7 +56,7 @@ const sayac=setTimeout(()=>{if(ws===s&&acik&&!hazir&&j.sonraki)yedek()},7000);
 s.onopen=()=>s.send(JSON.stringify({setup:{model:j.model}}));
 s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
 if(d.setupComplete){hazir=true;clearTimeout(sayac);dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(x.data),mimeType:'audio/pcm;rate=16000'}}}))};
-s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı, müşteriyi karşıla.'}}));
+s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı. Yalnız "Merhabalar, İnovatifsan, buyurun." de ve müşteriyi dinle.'}}));
 tus.disabled=false;tus.classList.add('acik');tus.textContent='Görüşmeyi bitir';durum.textContent='Bağlandı, konuşabilirsiniz.';if(j.tarih)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
 const c=d.serverContent;if(!c)return;
 if(c.interrupted)sustur();
