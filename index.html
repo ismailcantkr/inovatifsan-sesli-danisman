@@ -47,6 +47,8 @@ sesGeldi=true;const buf=calCtx.createBuffer(1,n,24000);buf.copyToChannel(f,0);co
 /* Ölçüm (25.12.2026): sunucu sesi gerçek zaman hızında, yaklaşık 250 ms'lik parçalarla ve parçalar arasında 520-560 ms'ye varan aralarla gönderiyor. Tamponsuz çalınınca her geç parça seste boşluk yapıyordu. Tur başında 320 ms biriktirilir; yine boşalırsa tampon büyütülür. */
 if(siradaki<simdi+0.005){if(turIci){bosluk++;tampon=Math.min(0.7,tampon+0.12);taniYaz()}t=simdi+tampon}
 turIci=true;s.start(t);siradaki=t+buf.duration;kaynaklar.push(s);s.onended=()=>{kaynaklar=kaynaklar.filter(x=>x!==s)}}
+/* Canlı model araç adını ya da alan adlarını bazen farklı yazıyor (25.12.2026 sınamasında 'inform_marketing_data', email, name geldi); iletişim bilgisi taşıyan her çağrı bilgi talebi sayılır. */
+function talepCoz(a){const al=(...ks)=>{for(const x of ks){if(a[x])return String(a[x])}return''};const eposta=al('eposta','email','e_posta','mail'),telefon=al('telefon','phone','tel','numara','whatsapp');let kanal=al('kanal','channel');kanal=/posta|mail/i.test(kanal)?'eposta':(/whats|wp|telefon|phone/i.test(kanal)?'whatsapp':(eposta?'eposta':(telefon?'whatsapp':'')));return{kanal:kanal,telefon:telefon,eposta:eposta,ad:al('ad','name','isim'),istek:al('istek','message','mesaj','bilgi','konu','request')}}
 function sustur(){kaynaklar.forEach(s=>{try{s.stop()}catch(e){}});kaynaklar=[];siradaki=0;turIci=false}
 function caliyor(){return !!calCtx&&siradaki>calCtx.currentTime-0.25}
 function yankiSuz(ab){if(!ESIK||!caliyor())return ab;const a=new Int16Array(ab);let t=0;for(let i=0;i<a.length;i++)t+=a[i]*a[i];if(Math.sqrt(t/a.length)/32768<ESIK){yanki++;return new ArrayBuffer(ab.byteLength)}return ab}
@@ -74,9 +76,9 @@ s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı. Yalnız "Merhabala
 tus.disabled=false;tus.classList.add('acik');tus.textContent='Görüşmeyi bitir';durum.textContent='Bağlandı, konuşabilirsiniz.';if(j.tarih)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
 if(d.toolCall){
 /* bilgi_gonder hemen cevaplanır (mesaj arkada hazırlanır); resmi_kaynak_ara n8n'den sonucu bekler, en çok 14 saniye. */
-(d.toolCall.functionCalls||[]).forEach(f=>{const a=f.args||{};
+(d.toolCall.functionCalls||[]).forEach(f=>{const ham=f.args||{},a=f.name==='resmi_kaynak_ara'?ham:talepCoz(ham);
 const cevapla=r=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}}))};
-if(f.name==='bilgi_gonder'){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').');cevapla({sonuc:'Talep kaydedildi.'})}
+if(f.name!=='resmi_kaynak_ara'&&(a.eposta||a.telefon)){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').');cevapla({sonuc:'Talep kaydedildi.'})}
 else if(f.name==='resmi_kaynak_ara'){const yok={sonuc:'Resmi kaynağa şu an ulaşılamadı. Kurum adı söyleme; bilgi bankasındaki bilgiyi söyle.'};let bitti=false;const son=r=>{if(bitti)return;bitti=true;cevapla(r)};setTimeout(()=>son(yok),14000);
 fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'kaynak',oturum:oturum,soru:a.soru||''})})}).then(r=>r.json()).then(j=>{notYaz('Resmi kaynak arandı'+(j.resmi&&j.resmi.length?': '+j.resmi.join(', '):': bulunamadı')+'.');son({sonuc:j.sonuc||yok.sonuc})}).catch(()=>son(yok))}
 else cevapla({sonuc:'Bilinmeyen araç.'})});return}
