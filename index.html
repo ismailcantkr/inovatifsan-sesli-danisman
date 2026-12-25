@@ -67,15 +67,18 @@ s.onclose=e=>{clearTimeout(sayac);kapali=true;if(ws!==s)return;
 if(acik&&!sesGeldi&&j.sonraki){yedek();return}
 bitir(e.code===1000?'Görüşme bitti.':'Bağlantı kapandı: '+(e.reason||e.code))};
 s.onerror=()=>{}}
+let onTok=null;
+function tokenHazirla(){return{t:Date.now(),ses:sesSec.value,p:tokenAl(0).catch(err=>({hata:err.message}))}}
 async function basla(){
 tus.disabled=true;durum.textContent='Bağlanıyor...';acik=true;
 try{
 const AC=window.AudioContext||window.webkitAudioContext;
-calCtx=new AC();micCtx=new AC();calCtx.resume();micCtx.resume();
+calCtx=new AC();micCtx=new AC();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
 kazanc=calCtx.createGain();kazanc.gain.value=duzey.value/100;kazanc.connect(calCtx.destination);
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Bu ekranda mikrofon kullanılamıyor. Linki Chrome\u2019da açın.');
-/* Token, mikrofon izni beklenirken alınır; görüşme daha çabuk açılır. */
-const t0=Date.now(),tokenSoz=tokenAl(0).catch(err=>({hata:err.message}));
+/* Token sayfa açılırken hazırlanır (90 saniyeden eskiyse ya da ses değiştiyse yenilenir); görüşme daha çabuk açılır. */
+let on=onTok;onTok=null;if(!on||Date.now()-on.t>90000||on.ses!==sesSec.value)on=tokenHazirla();
+const t0=on.t,tokenSoz=on.p;
 try{akis=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(me){throw new Error('Mikrofon izni verilmedi ('+me.name+'). Chrome\u2019da açıp izin verin.')}
 await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([isci],{type:'text/javascript'})));
 dugum=new AudioWorkletNode(micCtx,'p');micCtx.createMediaStreamSource(akis).connect(dugum);
@@ -91,5 +94,6 @@ duzey.addEventListener('input',e=>{if(kazanc)kazanc.gain.value=e.target.value/10
 sesSec.addEventListener('change',e=>{try{localStorage.setItem('ses2',e.target.value)}catch(_){}});
 try{const a=localStorage.getItem('duzey'),b=localStorage.getItem('ses2');if(a)duzey.value=a;if(b)sesSec.value=b}catch(_){}
 tus.addEventListener('click',()=>{if(acik)bitir('Görüşme bitti.');else basla()});
+if(k&&!cerceve)onTok=tokenHazirla();
 }
 </script></body></html>
