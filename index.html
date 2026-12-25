@@ -72,10 +72,14 @@ s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='strin
 if(d.setupComplete){hazir=true;clearTimeout(sayac);dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(yankiSuz(x.data)),mimeType:'audio/pcm;rate=16000'}}}))};
 s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı. Yalnız "Merhabalar, İnovatifsan, buyurun." de ve müşteriyi dinle.'}}));
 tus.disabled=false;tus.classList.add('acik');tus.textContent='Görüşmeyi bitir';durum.textContent='Bağlandı, konuşabilirsiniz.';if(j.tarih)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
-if(d.toolCall){const cevaplar=[];(d.toolCall.functionCalls||[]).forEach(f=>{const a=f.args||{};
-if(f.name==='bilgi_gonder'){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').')}
-cevaplar.push({id:f.id,name:f.name,response:{sonuc:'Talep kaydedildi.'}})});
-s.send(JSON.stringify({toolResponse:{functionResponses:cevaplar}}));return}
+if(d.toolCall){
+/* bilgi_gonder hemen cevaplanır (mesaj arkada hazırlanır); resmi_kaynak_ara n8n'den sonucu bekler, en çok 14 saniye. */
+(d.toolCall.functionCalls||[]).forEach(f=>{const a=f.args||{};
+const cevapla=r=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}}))};
+if(f.name==='bilgi_gonder'){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').');cevapla({sonuc:'Talep kaydedildi.'})}
+else if(f.name==='resmi_kaynak_ara'){const yok={sonuc:'Resmi kaynağa şu an ulaşılamadı. Kurum adı söyleme; bilgi bankasındaki bilgiyi söyle.'};let bitti=false;const son=r=>{if(bitti)return;bitti=true;cevapla(r)};setTimeout(()=>son(yok),14000);
+fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'kaynak',oturum:oturum,soru:a.soru||''})})}).then(r=>r.json()).then(j=>{notYaz('Resmi kaynak arandı'+(j.resmi&&j.resmi.length?': '+j.resmi.join(', '):': bulunamadı')+'.');son({sonuc:j.sonuc||yok.sonuc})}).catch(()=>son(yok))}
+else cevapla({sonuc:'Bilinmeyen araç.'})});return}
 const c=d.serverContent;if(!c)return;
 if(c.interrupted){kesme++;taniYaz();sustur()}
 if(c.turnComplete)turIci=false;
