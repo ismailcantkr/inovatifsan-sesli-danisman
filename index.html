@@ -36,7 +36,7 @@ const ISLEM='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-islem';
 const ESIK=Math.min(0.2,Math.max(0,parseFloat(prm.get('e')||'0.02')||0));
 const WSU='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
 let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,dugum=null,siradaki=0,kaynaklar=[],satir=null,satirKim='',acik=false,sesGeldi=false;
-let tampon=0.12,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
+let tampon=0.32,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
 function taniYaz(){tani.textContent=(bosluk||kesme)?('Tanı: ses boşluğu '+bosluk+', araya girme '+kesme):''}
 function islemGonder(veri){try{return fetch(ISLEM,{method:'POST',keepalive:true,body:new URLSearchParams({k:k,veri:JSON.stringify(veri)})}).catch(()=>{})}catch(e){return Promise.resolve()}}
 function notYaz(m){if(kayit.dataset.bos!=='0'){kayit.innerHTML='';kayit.dataset.bos='0'}const p=document.createElement('p');p.className='not';p.textContent=m;kayit.appendChild(p);satir=null;satirKim='';kayit.scrollTop=kayit.scrollHeight}
@@ -44,8 +44,8 @@ function yaz(kim,metin){if(!metin)return;if(satirKim!==kim||!satir){if(kayit.dat
 function b64(buf){let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function cal(b){if(!calCtx)return;const ham=atob(b),n=ham.length>>1;if(!n)return;const f=new Float32Array(n);for(let i=0;i<n;i++){let v=ham.charCodeAt(2*i)|(ham.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}
 sesGeldi=true;const buf=calCtx.createBuffer(1,n,24000);buf.copyToChannel(f,0);const s=calCtx.createBufferSource();s.buffer=buf;s.connect(kazanc||calCtx.destination);const simdi=calCtx.currentTime;let t=siradaki;
-/* Kuyruk boşsa ses hemen çalınmaz, kısa bir tampon biriktirilir; cümle ortasında boşalırsa tampon büyütülür. Parçalar ağdan düzensiz gelince ses bu sayede kesilmez. */
-if(siradaki<simdi+0.005){if(turIci){bosluk++;tampon=Math.min(0.45,tampon+0.08);taniYaz()}t=simdi+tampon}
+/* Ölçüm (25.12.2026): sunucu sesi gerçek zaman hızında, yaklaşık 250 ms'lik parçalarla ve parçalar arasında 520-560 ms'ye varan aralarla gönderiyor. Tamponsuz çalınınca her geç parça seste boşluk yapıyordu. Tur başında 320 ms biriktirilir; yine boşalırsa tampon büyütülür. */
+if(siradaki<simdi+0.005){if(turIci){bosluk++;tampon=Math.min(0.7,tampon+0.12);taniYaz()}t=simdi+tampon}
 turIci=true;s.start(t);siradaki=t+buf.duration;kaynaklar.push(s);s.onended=()=>{kaynaklar=kaynaklar.filter(x=>x!==s)}}
 function sustur(){kaynaklar.forEach(s=>{try{s.stop()}catch(e){}});kaynaklar=[];siradaki=0;turIci=false}
 function caliyor(){return !!calCtx&&siradaki>calCtx.currentTime-0.25}
@@ -94,7 +94,7 @@ try{
 const AC=window.AudioContext||window.webkitAudioContext;
 /* Gelen ses 24 kHz; bağlam da 24 kHz açılırsa her parça ayrı ayrı yeniden örneklenmez, parça sınırlarında çıtırtı olmaz. */
 try{calCtx=new AC({sampleRate:24000,latencyHint:'interactive'})}catch(e){calCtx=new AC()}micCtx=new AC();
-tampon=0.12;turIci=false;bosluk=0;kesme=0;yanki=0;dokum=[];talepler=0;oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
+tampon=0.32;turIci=false;bosluk=0;kesme=0;yanki=0;dokum=[];talepler=0;oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
 kazanc=calCtx.createGain();kazanc.gain.value=duzey.value/100;kazanc.connect(calCtx.destination);
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Bu ekranda mikrofon kullanılamıyor. Linki Chrome\u2019da açın.');
 /* Token sayfa açılırken hazırlanır (90 saniyeden eskiyse ya da ses değiştiyse yenilenir); görüşme daha çabuk açılır. */
