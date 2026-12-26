@@ -88,7 +88,7 @@ const sayac=setTimeout(()=>{if(ws===s&&acik&&!hazir&&j.sonraki)yedek()},7000);
 s.onopen=()=>s.send(JSON.stringify({setup:{model:j.model}}));
 s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
 if(d.setupComplete){hazir=true;clearTimeout(sayac);dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(yankiSuz(x.data)),mimeType:'audio/pcm;rate=16000'}}}))};
-s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı. Yalnız "Merhabalar, İnovatifsan, buyurun." de ve müşteriyi dinle.'}}));
+s.send(JSON.stringify({realtimeInput:{text:'Arama bağlandı. Talimatındaki AÇILIŞ cümlesini söyle ve müşteriyi dinle.'}}));
 tus.disabled=false;tus.classList.add('acik');tus.textContent=ARAMA?'Kapat':'Görüşmeyi bitir';durum.textContent=ARAMA?'':'Bağlandı, konuşabilirsiniz.';
 if(ARAMA){basT=Date.now();clearInterval(sayac);sayac=setInterval(()=>{const t=Math.floor((Date.now()-basT)/1000);sure.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);ahizeSec().then(a=>{if(acik)durum.textContent=a?'Ses ahizede':'Ses hoparlörde'});try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>{kilit=x}).catch(()=>{})}catch(e){}}
 if(j.tarih)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
