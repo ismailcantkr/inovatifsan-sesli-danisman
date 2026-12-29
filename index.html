@@ -29,11 +29,12 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 <div id="ayar"><label>Ses <select id="sesSec"><option value="Achird">İnovatifsan konuşmacı sesi</option><option value="Iapetus">Net erkek sesi</option><option value="Sadaltager">Bilgili erkek sesi</option><option value="Umbriel">Rahat erkek sesi</option><option value="Charon">Kalın erkek sesi</option></select></label><label>Ses düzeyi <input id="duzey" type="range" min="0" max="100" value="45"></label></div>
 <div id="sure"></div>
 <div id="durum">Butona basın ve konuşun.</div>
+<div id="yollar"><a class="wa" id="yWa" target="_blank" rel="noopener" hidden></a></div>
+<form class="form" id="iletForm" novalidate><label for="ilet" id="iletAd">E-posta adresiniz</label><input id="ilet"><div class="uyari" id="iletUyari" aria-live="polite"></div><button>Bilgileri gönder</button><small>Bilgileriniz <a href="https://www.inovatifsan.com/sayfa/kvkk-politikamiz" target="_blank" rel="noopener">KVKK metnimize</a> göre işlenir.</small></form>
 <div id="ekran" aria-live="polite"></div>
 <div id="kayit"><p>Görüşme yazısı burada görünecek.</p></div>
 <form class="form" id="yaziForm"><label for="soru">Sorunuzu yazın</label><input id="soru" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Gönder</button></form>
-<div id="yollar"><a class="wa" id="yWa" target="_blank" rel="noopener" hidden>Ekibimize WhatsApp'tan yazın</a><a class="wa" id="yKendi" target="_blank" rel="noopener" hidden>Bilgileri WhatsApp'ınıza alın</a></div>
-<form class="form" id="iletForm" novalidate><label for="ilet" id="iletAd">E-posta adresiniz</label><input id="ilet"><div class="uyari" id="iletUyari" aria-live="polite"></div><button>Bilgileri gönder</button><small>Bilgileriniz <a href="https://www.inovatifsan.com/sayfa/kvkk-politikamiz" target="_blank" rel="noopener">KVKK metnimize</a> göre işlenir.</small></form>
+
 <div id="tani"></div>
 </main>
 <script>
@@ -52,9 +53,8 @@ let katalog=[],gosterilen=[],iletKanal='eposta',sonIstek='',sonHareket=0,uyarild
 const lira=n=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
 const katalogSoz=fetch(KATALOG_UC).then(r=>r.json()).then(j=>{katalog=Array.isArray(j.urunler)?j.urunler:[]}).catch(()=>{});
 /* WhatsApp metinleri yapay zekâ kullanmadan burada kurulur; mesajı müşteri kendisi gönderdiği için numara istemeye gerek kalmaz. */
-function linkleriKur(){const l=gosterilen.map(u=>u.ad+'\n'+lira(u.fiyat)+'\n'+u.link).join('\n\n');
-al('yWa').href='https://wa.me/'+HAT+'?text='+encodeURIComponent('Merhaba, sitenizdeki dijital asistanla görüştüm.'+(l?' Şu ürünlerle ilgileniyorum:\n\n'+l:' Vakum makineleri hakkında bilgi almak istiyorum.'));
-al('yKendi').href='https://wa.me/?text='+encodeURIComponent(l?'İnovatifsan ürünleri\n\n'+l:'İnovatifsan vakum makineleri\nhttps://www.inovatifsan.com')}
+function linkleriKur(){const l=gosterilen.slice(-4).map(u=>u.ad+'\n'+lira(u.fiyat)+'\n'+u.link).join('\n\n');
+al('yWa').href='https://wa.me/'+HAT+'?text='+encodeURIComponent('Merhaba, dijital asistanınızla görüştüm.'+(l?' Bana önerilen ürünler:\n\n'+l:' Vakum makineleri hakkında bilgi almak istiyorum.'))}
 function ekranaGonder(kodlar,maddeler){const yeni=(kodlar||[]).slice(0,3).map(x=>katalog.find(u=>u.kod===String(x).trim())).filter(Boolean),ekran=al('ekran');
 yeni.forEach(u=>{if(gosterilen.includes(u))return;gosterilen.push(u);const a=document.createElement('a');a.className='kart';a.href=u.link;a.target='_blank';a.rel='noopener';const r=document.createElement('img');r.src=u.resim;r.alt='';r.onerror=()=>r.remove();const g=document.createElement('div'),b=document.createElement('strong'),f=document.createElement('span'),e=document.createElement('em');b.textContent=u.ad;f.textContent=lira(u.fiyat)+(u.stok?'':', stokta yok');e.textContent='Ürünü incele';g.append(b,f,e);a.append(r,g);ekran.prepend(a)});
 gosterilen=gosterilen.slice(-6);while(ekran.querySelectorAll('.kart').length>6)[...ekran.querySelectorAll('.kart')].pop().remove();
@@ -62,25 +62,28 @@ const m=(maddeler||[]).map(x=>String(x).slice(0,140)).filter(Boolean).slice(0,5)
 linkleriKur();return yeni}
 function iletAc(kanal,istek){iletKanal=kanal==='whatsapp'?'whatsapp':'eposta';if(istek)sonIstek=String(istek).slice(0,600);const p=iletKanal==='eposta',i=al('ilet');al('iletAd').textContent=p?'E-posta adresiniz':'WhatsApp numaranız';i.type=p?'email':'tel';i.autocomplete=p?'email':'tel';i.value='';al('iletUyari').textContent='';al('iletForm').classList.add('ac');al('iletForm').scrollIntoView({block:'center'})}
 /* Ekrandaki bölümler hazır durmaz; yalnız görüşmede danışman açınca görünür. Dönen metin danışmana ne açıldığını söyler. */
-function dugmeAc(id){const a=al(id);a.hidden=false;a.scrollIntoView({block:'center'})}
+function dugmeAc(yazi){const a=al('yWa');a.textContent=yazi;a.hidden=false;a.scrollIntoView({block:'center'})}
 function bolumAc(kanal,istek){linkleriKur();
-if(kanal==='temsilci'){dugmeAc('yWa');return'Ekranda "Ekibimize WhatsApp\'tan yazın" düğmesi açıldı. Müşteriye ona basmasını söyle.'}
+if(kanal==='temsilci'){dugmeAc('Ekibimize WhatsApp\'tan yazın');return'Ekranda "Ekibimize WhatsApp\'tan yazın" düğmesi açıldı. Müşteriye ona basmasını söyle.'}
+if(kanal==='whatsapp'){dugmeAc(gosterilen.length?'Linkleri WhatsApp\'ıma al':'WhatsApp\'tan devam et');return'Ekranda yeşil WhatsApp düğmesi açıldı. Şunu söyle: "Ekrandaki yeşil düğmeye basın, linkler WhatsApp\'ınızda hazır yazılı açılır, gönder deyin yeter." Numara isteme. Müşteri düğmeye basamıyorsa numarasını sesli al, doğrulat ve bilgi_gonder aracını çağır.'}
 if(kanal==='yazili'){al('yaziForm').classList.add('ac');al('yaziForm').scrollIntoView({block:'center'});return'Ekranda yazı alanı açıldı. Müşteriye sorusunu oraya yazabileceğini söyle.'}
-if(kanal==='whatsapp'&&gosterilen.length){dugmeAc('yKendi');return'Ekranda "Bilgileri WhatsApp\'ınıza alın" düğmesi açıldı. Müşteriye ona basıp kendi sohbetini seçmesini söyle. Numara isteme.'}
-iletAc(kanal,istek);return'Ekranda form açıldı. Müşteriye '+(kanal==='whatsapp'?'numarasını':'e-posta adresini')+' oraya yazmasını söyle, sesli isteme.'}
+iletAc(kanal,istek);return'Ekranda form açıldı. Müşteriye e-posta adresini oraya yazmasını söyle, sesli isteme.'}
 /* 29.12.2026 canlı denemesi: model aracı çağırmayıp <tool_code> diye yazıya döktü, müşteriye kart gitmedi. Bu yüzden kart ve bölümler modele bırakılmaz; danışman ürün adı söyleyince ya da müşteri isteyince sayfa kendisi açar. */
-let turMetin='',musteriMetin='',bolumAcildi=false;
+let turMetin='',musteriMetin='',bolumAcildi=false,teklif='';
 const sade=t=>String(t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/\u0307/g,'');
 const MODELLER=[[/inev[\s-]*(üç|uc|3)(?![\p{L}\d])/u,'İNEV3','İNEV3-KVH-Bz'],[/inev[\s-]*(bir|1)(?![\p{L}\d])/u,'6','İNEV1KVHS'],[/(?<![\p{L}\d])in[\s-]*(bir|1)(?![\p{L}\d])/u,'İN-1','İN-KVH-4'],[/(?<![\p{L}\d])in[\s-]*(üç|3)(?![\p{L}\d])/u,'İN-3','İN-3'],[/(?<!\p{L})in[\s-]*prof/u,'İN-PROF-1-METAL-1','İN-PROF-1-SİYAH-KVH'],[/inotonom/u,'İNOTONOM1','İNOTONOM1KVÖ'],[/(?<!\p{L})in[\s-]*(28|yirmi sekiz)/u,'7QCSM9RLL4','7QCSM9RLL4']];
 function urunBul(metin){const t=sade(metin),set=/hazneli|hazne seti|haznesi seti|kavanoz(lu)? set/.test(t);const k=MODELLER.filter(m=>m[0].test(t)).map(m=>set?m[2]:m[1]);if(!k.length&&/kavanoz vakumlama hazne|haznemiz/.test(t))k.push('İN-KVH-G');return k.slice(0,3)}
 function istekBul(metin){const t=sade(metin),gonder=/gönder|ilet|yolla|paylaş|(?<!\p{L})at(ar|sana|in|iver)?(?!\p{L})/u.test(t);
 if(/(whats?\s?app|vats?\s?ap|wats?\s?ap)/.test(t)&&gonder)return'whatsapp';if(/(mail|e-?\s?posta|meyil)/.test(t)&&gonder)return'eposta';if(/temsilci|yetkili|insanla görüş/.test(t))return'temsilci';if(/yaziş(mak|alim|abilir)|yazarak|yazili (konuş|görüş)|konuşamiyorum/.test(t))return'yazili';return''}
+/* Danışman "linkleri WhatsApp'ınıza göndereyim mi" diye sorup müşteri kısaca "evet", "olur" ya da "WhatsApp" derse de bölüm açılır. */
+function teklifBul(metin){const t=sade(metin);if(!/\?/.test(t)||!/gönder|ilet/.test(t))return'';const w=/whats?\s?app/.test(t),e=/e-?\s?posta|mail/.test(t);return w&&e?'ikisi':w?'whatsapp':e?'eposta':''}
+function teklifCevabi(metin){if(!teklif)return'';const t=sade(metin);if(/(?<!\p{L})(hayir|yok|istemem|istemiyorum|gerek yok|kalsin)(?!\p{L})/u.test(t))return'';if(/whats?\s?app|vats?\s?ap|wats?\s?ap/.test(t))return'whatsapp';if(/mail|e-?\s?posta|meyil/.test(t))return'eposta';return/(?<!\p{L})(evet|olur|tamam|tabii?|gönder(in|ir)?|lütfen|isterim|iyi olur)(?!\p{L})/u.test(t)?(teklif==='ikisi'?'whatsapp':teklif):''}
 const KACAK=/<tool_code>[\s\S]*?(<\/tool_code>|$)/g;
 /* Yazı parça parça gelir; komut bloğu ve yarım kalmış etiket ekrana hiç yazılmaz. */
 let yazilan=0;function danismanYaz(parca){turMetin+=parca||'';const t=turMetin.replace(KACAK,'').replace(/<[a-z_/]*$/,'');if(t.length>yazilan){yaz('Danışman',t.slice(yazilan));yazilan=t.length}}
 function turBitti(){const m=turMetin;turMetin='';yazilan=0;const c=musteriMetin;musteriMetin='';
 const kacak=(m.match(KACAK)||[]).join(' '),kodlar=[...kacak.matchAll(/['"]([^'"]+)['"]/g)].map(x=>x[1]).filter(x=>katalog.some(u=>u.kod===x)),maddeler=((kacak.match(/maddeler\s*=\s*\[([^\]]*)\]/)||[])[1]||'').split(/['"]\s*,\s*['"]/).map(x=>x.replace(/['"]/g,'').trim()).filter(Boolean),bulunan=[...new Set([...kodlar,...urunBul(m.replace(KACAK,''))])];
-katalogSoz.then(()=>{if(bulunan.length)ekranaGonder(bulunan,maddeler);if(!bolumAcildi){const i=istekBul(c);if(i)bolumAc(i,'')}bolumAcildi=false})}
+katalogSoz.then(()=>{if(bulunan.length)ekranaGonder(bulunan,maddeler);if(c.trim()||m){if(!bolumAcildi){const i=istekBul(c)||teklifCevabi(c);if(i)bolumAc(i,'')}bolumAcildi=false;if(c.trim())teklif='';const y=teklifBul(m.replace(KACAK,''));if(y)teklif=y}})}
 const WSU='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
 let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,dugum=null,siradaki=0,kaynaklar=[],satir=null,satirKim='',acik=false,sesGeldi=false;
 let tampon=0.32,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
@@ -165,7 +168,7 @@ try{
 const AC=window.AudioContext||window.webkitAudioContext;
 /* Gelen ses 24 kHz; bağlam da 24 kHz açılırsa her parça ayrı ayrı yeniden örneklenmez, parça sınırlarında çıtırtı olmaz. */
 try{calCtx=new AC({sampleRate:24000,latencyHint:'interactive'})}catch(e){calCtx=new AC()}micCtx=new AC();
-tampon=0.32;turIci=false;bosluk=0;kesme=0;yanki=0;talepler=0;turMetin='';musteriMetin='';yazilan=0;bolumAcildi=false;if(!oturum)oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
+tampon=0.32;turIci=false;bosluk=0;kesme=0;yanki=0;talepler=0;turMetin='';musteriMetin='';yazilan=0;bolumAcildi=false;teklif='';if(!oturum)oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
 kazanc=calCtx.createGain();kazanc.gain.value=ARAMA?1:duzey.value/100;
 /* Arama modunda ses bir ses öğesi üzerinden çalınır: Android Chrome çıkış aygıtını (ahize) yalnız ses öğesinde seçtiriyor olabilir. Öğe çalamazsa doğrudan çıkışa bağlanır. */
 let dogrudan=true;if(ARAMA){try{const hedef=calCtx.createMediaStreamDestination();sesEl=new Audio();sesEl.srcObject=hedef.stream;sesEl.autoplay=true;kazanc.connect(hedef);dogrudan=false;sesEl.play().catch(()=>{try{kazanc.disconnect();kazanc.connect(calCtx.destination);sesEl=null}catch(e){}})}catch(e){sesEl=null;dogrudan=true}}
