@@ -69,7 +69,7 @@ const ESIK=Math.min(0.2,Math.max(0,parseFloat(prm.get('e')||'0.02')||0));
 const KATALOG_UC='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-katalog',YAZI_UC='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-yazi',HAT='905459845558';
 let katalog=[],gosterilen=[],iletKanal='eposta',sonIstek='',sonHareket=0,uyarildi=false,bekliyor=false;
 const lira=n=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
-const katalogSoz=fetch(KATALOG_UC).then(r=>r.json()).then(j=>{katalog=Array.isArray(j.urunler)?j.urunler:[]}).catch(()=>{});
+const katalogSoz=fetch(KATALOG_UC).then(r=>r.json()).then(j=>{katalog=(Array.isArray(j.urunler)?j.urunler:[]).map(u=>u.kod==='İN-3'&&!/kırmızı/i.test(u.ad)?{...u,ad:u.ad+', Kırmızı'}:u)}).catch(()=>{});
 /* Kutucuklar (30.12.2026, İsmail Can): ilk ürün kartı gelince görüşme düğmesinin altında açılır. Hiçbiri yapay zekâ çağırmaz; yalnız "Karşılaştır" açık görüşmeye tek cümle yazar. */
 let tiklama=[],hizliMi=false;
 const kutu=x=>document.querySelector('#kutular [data-is="'+x+'"]');
@@ -110,8 +110,8 @@ const sade=t=>String(t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/\u03
 const AILELER=[
 {re:/inev[\s-]*(üç|uc|3)(['’]?(ü|ün|e|te|ten|le|u|un))?(?![\p{L}\d])/u,sade:['İNEV3','İNEV3-Y','İNEV3-P'],set:['İNEV3-KVH-Bz','İNEV3-KVH-Y','İNEV3-KVH-P']},
 {re:/inev[\s-]*(bir|1)(['’]?(i|in|e|de|den|le))?(?![\p{L}\d])/u,sade:['6','VRYJNAJX8S','İNEV1G1'],set:['İNEV1KVHS','İNEV1KKVH','İNEV1GRİ']},
-{re:/(?<![\p{L}\d])in[\s-]*(bir|1)(['’]?(i|in|e|de|den|le))?(?![\p{L}\d])/u,sade:['İN-1'],set:['İN-KVH-4']},
-{re:/(?<![\p{L}\d])in[\s-]*(üç|3)(['’]?(ü|ün|e|te|ten|le))?(?![\p{L}\d])/u,sade:['İN-3'],set:['İN-KVH-4']},
+{re:/(?<![\p{L}\d])in[\s-]*(bir|1)(['’]?(i|in|e|de|den|le))?(?![\p{L}\d])/u,sade:['İN-1','İN-3'],set:['İN-KVH-4'],kap:['İN-4-1']},
+{re:/(?<![\p{L}\d])in[\s-]*(üç|3)(['’]?(ü|ün|e|te|ten|le))?(?![\p{L}\d])/u,sade:['İN-3'],set:['İN-KVH-4'],kap:['İN-4-1']},
 {re:/(?<!\p{L})in[\s-]*prof/u,sade:['İN-PROF-1-METAL-1','İN-PROF-1-ÇELİK-1'],set:['İN-PROF-1-SİYAH-KVH','İN-PROF-1-ÇELİK-1-KVH'],cift:['İN-PROF-1-SİYAH-1-KVH*2','İN-PROF-1-ÇELİK-1-KVH*2']},
 {re:/inotonom/u,sade:['İNOTONOM1'],set:['İNOTONOM1KVÖ']},
 {re:/(?<!\p{L})in[\s-]*(28|yirmi sekiz)/u,sade:['7QCSM9RLL4'],set:[]}];
@@ -119,6 +119,9 @@ const HAZNESIZ=/haznesiz|kavanozsuz|hazne(si|yi)? (olmayan|olmadan|hariç|istemi
 const ISTEMEZ=/kavanoz\S*( \S+){0,2} (demedim|sormadim|sormuyorum|istemiyorum|istemem|gerek yok|lazim değil|kullanmiyorum|kullanmam|yapmayacağim)/;
 const EK_SECENEK=/isterseniz|dilerseniz|hazne\S* de |hazne\S* da |ayri(ca)? /;
 const SET_SOZU=/kavanoz(lu)?( vakumlama)? set|kavanoz( vakumlama)? hazneli|hazne\S*( \S+)? (set|bulunan|olan|dahil|içeren|gelen)|hazne(si)?yle (birlikte|gelen)|hazne(si)? ile (birlikte|gelen)/;
+/* 30.12.2026 (İsmail Can): İN-1 siyah, İN-3 kırmızı; ikisi aynı makine, yalnız renk ve kod farklı. İN-3'ün sitedeki adında renk yazmadığı için burada eklenir. */
+const RENK_EK={'İN-3':'kırmızı'};
+const KAP_SOZU=/saklama kap\S*( \S+){0,2} set|set\S*( \S+){0,3} saklama kap|saklama kapli/;
 const CIFT_SOZU=/çoklu|(iki|2) kavanoz|ikili kavanoz/;
 let kavanozIster=false,ciftIster=false,makinesiVar=false;
 function musteriDinle(metin){const t=sade(metin);if(!t.trim())return;
@@ -133,12 +136,14 @@ bitir();return l}
 const kayitBul=k=>katalog.find(u=>u.kod===k);
 function renkSec(kodlar,t){const l=kodlar.filter(kayitBul);if(l.length<2)return l.slice(0,1);
 const renk=['yeşil','pembe','beyaz','kirmizi','gri','siyah','çelik'].filter(r=>new RegExp('(?<!\\p{L})'+r,'u').test(t));
-return[l.find(k=>renk.some(r=>sade(kayitBul(k).ad).includes(r)))||l[0]]}
-function aileSec(a,t,cumle,tutarlar){const turler=[a.sade,a.set,a.cift||[]];
+const uyan=l.filter(k=>renk.some(r=>sade(kayitBul(k).ad+' '+(RENK_EK[k]||'')).includes(r)));
+return renk.length>1&&uyan.length>1?uyan:[uyan[0]||l[0]]}
+function aileSec(a,t,cumle,tutarlar){const turler=[a.sade,a.set,a.cift||[],a.kap||[]];
 const fiyatli=turler.filter(l=>l.some(k=>{const u=kayitBul(k);return u&&tutarlar.some(f=>Math.abs(f-u.fiyat)<=u.fiyat*0.01)}));
 if(fiyatli.length)return fiyatli.flatMap(l=>renkSec(l,cumle));
 if(HAZNESIZ.test(cumle)||!a.set.length)return renkSec(a.sade,cumle);
 const setSozu=SET_SOZU.test(cumle)&&!EK_SECENEK.test(cumle);
+if(a.kap&&KAP_SOZU.test(cumle))return[...renkSec(a.kap,cumle),...(setSozu?renkSec(a.set,cumle):[])];
 if(!kavanozIster&&!setSozu)return renkSec(a.sade,cumle);
 return renkSec(a.cift&&(ciftIster||setSozu&&CIFT_SOZU.test(cumle))?a.cift:a.set,cumle)}
 function urunBul(metin){const t=sade(metin),cumleler=t.split(/(?<=[.!?;])\s+|\n+/),tutarlar=fiyatlar(t);
@@ -147,8 +152,8 @@ const k=AILELER.filter(a=>a.re.test(t)).flatMap(a=>aileSec(a,t,cumleler.filter(c
 if(!k.length&&/kavanoz vakumlama hazne|haznemiz/.test(t))k.push('İN-KVH-G');return[...new Set(k)].slice(0,3)}
 /* Modelin verdiği kod da aynı süzgeçten geçer: metinde adı geçen makinede yukarıdaki seçim, geçmeyende müşterinin isteği geçerlidir. */
 function kodDuzelt(kodlar,metin){const t=sade(metin||''),bulunan=urunBul(metin||'');const l=(kodlar||[]).map(x=>String(x).trim()).flatMap(k=>{
-const a=AILELER.find(x=>[x.sade,x.set,x.cift||[]].some(y=>y.includes(k)));if(!a)return[k];
-const ayni=bulunan.filter(b=>[...a.sade,...a.set,...(a.cift||[])].includes(b));if(a.re.test(t)&&ayni.length){const n=[a.sade,a.set,a.cift||[]].find(y=>y.includes(k));return ayni.some(b=>n.includes(b))?[k]:ayni}
+const a=AILELER.find(x=>[x.sade,x.set,x.cift||[],x.kap||[]].some(y=>y.includes(k)));if(!a)return[k];
+const ayni=bulunan.filter(b=>[...a.sade,...a.set,...(a.cift||[]),...(a.kap||[])].includes(b));if(a.re.test(t)&&ayni.length){const n=[a.sade,a.set,a.cift||[],a.kap||[]].find(y=>y.includes(k));return ayni.some(b=>n.includes(b))?[k]:ayni}
 const i=a.sade.indexOf(k);if(i>=0&&kavanozIster&&!makinesiVar&&a.set.length)return[a.set[Math.min(i,a.set.length-1)]];return[k]});return[...new Set(l)]}
 /* Kavanoz isteyen müşteride set gösterildiyse aynı makinenin haznesiz kartı ekrandan ve WhatsApp listesinden çıkar. */
 function eskiKartlar(kodlar){return kavanozIster?AILELER.filter(a=>[...a.set,...(a.cift||[])].some(k=>kodlar.includes(k))).flatMap(a=>a.sade).filter(k=>!kodlar.includes(k)):[]}
