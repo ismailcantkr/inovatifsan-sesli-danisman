@@ -68,6 +68,19 @@ if(kanal==='temsilci'){dugmeAc('yWa');return'Ekranda "Ekibimize WhatsApp\'tan ya
 if(kanal==='yazili'){al('yaziForm').classList.add('ac');al('yaziForm').scrollIntoView({block:'center'});return'Ekranda yazı alanı açıldı. Müşteriye sorusunu oraya yazabileceğini söyle.'}
 if(kanal==='whatsapp'&&gosterilen.length){dugmeAc('yKendi');return'Ekranda "Bilgileri WhatsApp\'ınıza alın" düğmesi açıldı. Müşteriye ona basıp kendi sohbetini seçmesini söyle. Numara isteme.'}
 iletAc(kanal,istek);return'Ekranda form açıldı. Müşteriye '+(kanal==='whatsapp'?'numarasını':'e-posta adresini')+' oraya yazmasını söyle, sesli isteme.'}
+/* 29.12.2026 canlı denemesi: model aracı çağırmayıp <tool_code> diye yazıya döktü, müşteriye kart gitmedi. Bu yüzden kart ve bölümler modele bırakılmaz; danışman ürün adı söyleyince ya da müşteri isteyince sayfa kendisi açar. */
+let turMetin='',musteriMetin='',bolumAcildi=false;
+const sade=t=>String(t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/\u0307/g,'');
+const MODELLER=[[/inev[\s-]*(üç|uc|3)(?![\p{L}\d])/u,'İNEV3','İNEV3-KVH-Bz'],[/inev[\s-]*(bir|1)(?![\p{L}\d])/u,'6','İNEV1KVHS'],[/(?<![\p{L}\d])in[\s-]*(bir|1)(?![\p{L}\d])/u,'İN-1','İN-KVH-4'],[/(?<![\p{L}\d])in[\s-]*(üç|3)(?![\p{L}\d])/u,'İN-3','İN-3'],[/(?<!\p{L})in[\s-]*prof/u,'İN-PROF-1-METAL-1','İN-PROF-1-SİYAH-KVH'],[/inotonom/u,'İNOTONOM1','İNOTONOM1KVÖ'],[/(?<!\p{L})in[\s-]*(28|yirmi sekiz)/u,'7QCSM9RLL4','7QCSM9RLL4']];
+function urunBul(metin){const t=sade(metin),set=/hazneli|hazne seti|haznesi seti|kavanoz(lu)? set/.test(t);const k=MODELLER.filter(m=>m[0].test(t)).map(m=>set?m[2]:m[1]);if(!k.length&&/kavanoz vakumlama hazne|haznemiz/.test(t))k.push('İN-KVH-G');return k.slice(0,3)}
+function istekBul(metin){const t=sade(metin),gonder=/gönder|ilet|yolla|paylaş|(?<!\p{L})at(ar|sana|in|iver)?(?!\p{L})/u.test(t);
+if(/(whats?\s?app|vats?\s?ap|wats?\s?ap)/.test(t)&&gonder)return'whatsapp';if(/(mail|e-?\s?posta|meyil)/.test(t)&&gonder)return'eposta';if(/temsilci|yetkili|insanla görüş/.test(t))return'temsilci';if(/yaziş(mak|alim|abilir)|yazarak|yazili (konuş|görüş)|konuşamiyorum/.test(t))return'yazili';return''}
+const KACAK=/<tool_code>[\s\S]*?(<\/tool_code>|$)/g;
+/* Yazı parça parça gelir; komut bloğu ve yarım kalmış etiket ekrana hiç yazılmaz. */
+let yazilan=0;function danismanYaz(parca){turMetin+=parca||'';const t=turMetin.replace(KACAK,'').replace(/<[a-z_/]*$/,'');if(t.length>yazilan){yaz('Danışman',t.slice(yazilan));yazilan=t.length}}
+function turBitti(){const m=turMetin;turMetin='';yazilan=0;const c=musteriMetin;musteriMetin='';
+const kacak=(m.match(KACAK)||[]).join(' '),kodlar=[...kacak.matchAll(/['"]([^'"]+)['"]/g)].map(x=>x[1]).filter(x=>katalog.some(u=>u.kod===x)),maddeler=((kacak.match(/maddeler\s*=\s*\[([^\]]*)\]/)||[])[1]||'').split(/['"]\s*,\s*['"]/).map(x=>x.replace(/['"]/g,'').trim()).filter(Boolean),bulunan=[...new Set([...kodlar,...urunBul(m.replace(KACAK,''))])];
+katalogSoz.then(()=>{if(bulunan.length)ekranaGonder(bulunan,maddeler);if(!bolumAcildi){const i=istekBul(c);if(i)bolumAc(i,'')}bolumAcildi=false})}
 const WSU='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
 let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,dugum=null,siradaki=0,kaynaklar=[],satir=null,satirKim='',acik=false,sesGeldi=false;
 let tampon=0.32,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
@@ -126,16 +139,16 @@ if(d.toolCall){
 (d.toolCall.functionCalls||[]).forEach(f=>{const ham=f.args||{},a=f.name==='resmi_kaynak_ara'?ham:talepCoz(ham);
 const cevapla=r=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}}))};
 if(f.name==='ekrana_gonder'){katalogSoz.then(()=>{const y=ekranaGonder(Array.isArray(ham.kodlar)?ham.kodlar:[ham.kodlar],ham.maddeler);cevapla({sonuc:y.length?'Ekranda gösterildi: '+y.map(u=>u.ad).join(', ')+'. Özellikleri sesli sayma.':'Bu kod bulunamadı, ekranda bir şey açılmadı. Ekrana gönderdim deme; bilgiyi sesli söyle.'})})}
-else if(f.name==='iletisim_ekrani')cevapla({sonuc:bolumAc(ham.kanal,ham.istek)});
+else if(f.name==='iletisim_ekrani'){bolumAcildi=true;cevapla({sonuc:bolumAc(ham.kanal,ham.istek)})}
 else if(f.name!=='resmi_kaynak_ara'&&(a.eposta||a.telefon)){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',kodlar:gosterilen.map(u=>u.kod),yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').');cevapla({sonuc:'Talep kaydedildi.'})}
 else if(f.name==='resmi_kaynak_ara'){const yok={sonuc:'Resmi kaynağa şu an ulaşılamadı. Kurum adı söyleme; bilgi bankasındaki bilgiyi söyle.'};let bitti=false;const son=r=>{if(bitti)return;bitti=true;cevapla(r)};setTimeout(()=>son(yok),14000);
 fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'kaynak',oturum:oturum,soru:a.soru||''})})}).then(r=>r.json()).then(j=>{notYaz('Resmi kaynak arandı'+(j.resmi&&j.resmi.length?': '+j.resmi.join(', '):': bulunamadı')+'.');son({sonuc:j.sonuc||yok.sonuc})}).catch(()=>son(yok))}
 else cevapla({sonuc:'Bilinmeyen araç.'})});return}
 const c=d.serverContent;if(!c)return;
-if(c.interrupted){kesme++;taniYaz();sustur()}
-if(c.turnComplete){turIci=false;kayitGonder()}
-if(c.inputTranscription)hareket(),yaz('Siz',c.inputTranscription.text);
-if(c.outputTranscription)yaz('Danışman',c.outputTranscription.text);
+if(c.inputTranscription)hareket(),musteriMetin+=c.inputTranscription.text||'',yaz('Siz',c.inputTranscription.text);
+if(c.outputTranscription)danismanYaz(c.outputTranscription.text);
+if(c.interrupted){kesme++;taniYaz();sustur();turBitti()}
+if(c.turnComplete){turIci=false;if(turMetin||musteriMetin)turBitti();kayitGonder()}
 ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)cal(p.inlineData.data)})};
 s.onclose=e=>{clearTimeout(sayac);kapali=true;if(ws!==s)return;
 if(acik&&!sesGeldi&&j.sonraki){yedek();return}
@@ -152,7 +165,7 @@ try{
 const AC=window.AudioContext||window.webkitAudioContext;
 /* Gelen ses 24 kHz; bağlam da 24 kHz açılırsa her parça ayrı ayrı yeniden örneklenmez, parça sınırlarında çıtırtı olmaz. */
 try{calCtx=new AC({sampleRate:24000,latencyHint:'interactive'})}catch(e){calCtx=new AC()}micCtx=new AC();
-tampon=0.32;turIci=false;bosluk=0;kesme=0;yanki=0;talepler=0;if(!oturum)oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
+tampon=0.32;turIci=false;bosluk=0;kesme=0;yanki=0;talepler=0;turMetin='';musteriMetin='';yazilan=0;bolumAcildi=false;if(!oturum)oturum=Date.now().toString(36)+Math.random().toString(36).slice(2,7);taniYaz();calCtx.resume().catch(()=>{});micCtx.resume().catch(()=>{});
 kazanc=calCtx.createGain();kazanc.gain.value=ARAMA?1:duzey.value/100;
 /* Arama modunda ses bir ses öğesi üzerinden çalınır: Android Chrome çıkış aygıtını (ahize) yalnız ses öğesinde seçtiriyor olabilir. Öğe çalamazsa doğrudan çıkışa bağlanır. */
 let dogrudan=true;if(ARAMA){try{const hedef=calCtx.createMediaStreamDestination();sesEl=new Audio();sesEl.srcObject=hedef.stream;sesEl.autoplay=true;kazanc.connect(hedef);dogrudan=false;sesEl.play().catch(()=>{try{kazanc.disconnect();kazanc.connect(calCtx.destination);sesEl=null}catch(e){}})}catch(e){sesEl=null;dogrudan=true}}
