@@ -48,7 +48,7 @@ const prm=new URLSearchParams(location.search),SITE=prm.get('site')==='1',k=SITE
 const SURE_SINIRI=300000;let sinirZ=null,uyariZ=null,konusmaMs=0,konusmaT=0;
 const ziyaret=(()=>{let z='',n=1;try{z=localStorage.getItem('ziyaretci')||'';if(!z){z=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('ziyaretci',z)}n=(parseInt(localStorage.getItem('gorusmeSayisi'),10)||0)+1}catch(_){}
 const u=x=>(prm.get(x)||'').slice(0,300);return{ziyaretci:z,kacinci:n,sayfa:u('p'),baslik:u('t'),gelis:u('r'),dil:navigator.language||'',ekran:screen.width+'x'+screen.height,saat_dilimi:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(_){return''}})(),mobil:/Mobi|Android/i.test(navigator.userAgent)}})();
-if(SITE){document.body.classList.add('site');document.title='İnovatifsan dijital asistan';document.querySelector('header').firstChild.textContent='İnovatifsan dijital asistan';alt.textContent='Yapay zekâ asistanı, vakum makineleri hakkında sorularınızı yanıtlar';durum.textContent='Düğmeye basın ve konuşun.'}
+if(SITE){document.body.classList.add('site');document.title='İnovatifsan bilgi asistanı';document.querySelector('header').firstChild.textContent='İnovatifsan bilgi asistanı';alt.textContent='Yapay zekâ asistanı, vakum makineleri hakkında sorularınızı yanıtlar';durum.textContent='Düğmeye basın ve konuşun.'}
 function gecenMs(){return konusmaMs+(konusmaT?Date.now()-konusmaT:0)}
 const UC='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-token';
 /* Arama modu 27.12.2026'da kaldırıldı (İsmail Can talimatı): adresteki mod değeri artık okunmuyor, ARAMA hep false. */
@@ -126,7 +126,7 @@ function yankiSuz(ab){if(!ESIK||!caliyor())return ab;const a=new Int16Array(ab);
 const isci=`class P extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(640);this.n=0;this.o=sampleRate/16000;this.t=0;this.s=0;this.c=0}process(i){const c=i[0]&&i[0][0];if(c){for(let j=0;j<c.length;j++){this.s+=c[j];this.c++;this.t+=1;if(this.t>=this.o){this.t-=this.o;let v=this.s/this.c;this.s=0;this.c=0;if(v>1)v=1;else if(v<-1)v=-1;this.b[this.n++]=v<0?v*32768:v*32767;if(this.n===640){const a=this.b.slice(0);this.port.postMessage(a.buffer,[a.buffer]);this.n=0}}}}return true}}registerProcessor('p',P)`;
 const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
 if(cerceve&&!SITE){durum.innerHTML='';const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='Mikrofon için sayfayı Chrome\u2019da açın';a.style.color='#9cd0ff';durum.appendChild(a)}
-const KAPALI={kapali:'Dijital asistanımız şu an kapalı. Ekibimize WhatsApp\'tan yazabilirsiniz.',sinir:'Dijital asistanımız bugünkü görüşme sınırına ulaştı. Ekibimize WhatsApp\'tan yazabilirsiniz.'};
+const KAPALI={kapali:'Bilgi asistanımız şu an kapalı. Ekibimize WhatsApp\'tan yazabilirsiniz.',sinir:'Bilgi asistanımız bugünkü görüşme sınırına ulaştı. Ekibimize WhatsApp\'tan yazabilirsiniz.'};
 async function tokenAl(m){
 const r=await fetch(UC+'?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(sesSec.value)+'&y=1&m='+m+(SITE?'&o='+encodeURIComponent(oturum):'')+(bekle?'&b='+encodeURIComponent(bekle):''),{cache:'no-store'});
 try{return await r.json()}catch(e){return{hata:'Sunucu cevabı okunamadı ('+r.status+')'}}}
