@@ -20,6 +20,8 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 .madde{background:#fff;color:#10223d;border-radius:14px;padding:12px 12px 12px 30px;margin:0 0 10px;font-size:15px}
 #yollar{display:grid;gap:8px;width:100%;margin-top:10px}#yollar [hidden]{display:none}#yollar a,#yollar button,.form button{display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:12px;padding:8px 10px;font:inherit;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;background:var(--acik);color:var(--mavi)}#yollar a.wa{background:#0f7a3f;color:#fff}
 .form{display:none;width:100%;background:#fff;color:#10223d;border-radius:14px;padding:14px;margin-top:10px}.form.ac{display:block}.form label{display:block;font-size:14px;margin-bottom:6px}.form input{width:100%;font:inherit;padding:12px;border:1px solid #9fb3cf;border-radius:10px;margin-bottom:8px}.form button{width:100%;background:var(--mavi);color:#fff}.form small{display:block;margin-top:8px;font-size:13px;color:#4a5d7a}.form small a{color:var(--mavi)}.form .uyari{color:#a32d2d;font-size:14px;min-height:20px}
+#kutular{display:none;width:100%;margin:0 0 14px}#kutular.ac{display:block}#kutular p{margin:0 0 8px;font-size:14px;text-align:center;opacity:.9}#kutular div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kutular .tek{grid-column:1/-1}#kutular [hidden]{display:none}#kutular a,#kutular button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 8px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}#kutular svg{width:17px;height:17px;flex:none}#kutular .wa{background:#0f7a3f;border-color:#0f7a3f}#kutular .ep{background:var(--acik);border-color:var(--acik);color:var(--mavi)}#kutular .parla{animation:parla .5s 4 alternate}@keyframes parla{to{box-shadow:0 0 0 5px rgba(255,255,255,.55)}}
+body.urunlu #tus{width:112px;height:112px;margin:8px 0 16px;font-size:15px}.form select{width:100%;font:inherit;padding:12px;border:1px solid #9fb3cf;border-radius:10px;margin-bottom:8px;background:#fff;color:#10223d}.form [hidden]{display:none}
 #kayit a{color:var(--mavi)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9cd0ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 #bilgi{display:none;font-size:13px;opacity:.85;text-align:center;margin:0 0 10px}#bilgi a{color:#9cd0ff}.site #bilgi{display:block}.site #ayar,.site #tani{display:none}.site #tus{width:150px;height:150px;margin:18px 0 12px;font-size:17px}
@@ -27,12 +29,20 @@ main{flex:1;width:100%;max-width:520px;padding:0 20px 24px;display:flex;flex-dir
 <header>İnovatifsan sesli danışman<small id="alt">Deneme sürümü</small></header>
 <main>
 <button id="tus">Görüşmeyi başlat</button>
+<section id="kutular" aria-label="Ürünler için seçenekler"><p id="kutuBaslik"></p><div>
+<a class="wa" data-is="whatsapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.500 19z"/></svg>WhatsApp'ıma gönder</a>
+<button class="ep" type="button" data-is="eposta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>E-postama gönder</button>
+<button type="button" data-is="arama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Beni arayın</button>
+<button type="button" data-is="karsilastir" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h4M16 8h4M4 14h4M16 14h4"/></svg>Karşılaştır</button>
+<a data-is="showroom" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>Showroom'da göreyim</a>
+<a data-is="teklif" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>Firmam için teklif</a>
+</div></section>
 <div id="bilgi">Görüşme yazıya dökülüp kaydedilir. Ayrıntılar <a href="https://www.inovatifsan.com/sayfa/kvkk-politikamiz" target="_blank" rel="noopener">KVKK metnimizde</a>.</div>
 <div id="ayar"><label>Ses <select id="sesSec"><option value="Achird">İnovatifsan konuşmacı sesi</option><option value="Iapetus">Net erkek sesi</option><option value="Sadaltager">Bilgili erkek sesi</option><option value="Umbriel">Rahat erkek sesi</option><option value="Charon">Kalın erkek sesi</option></select></label><label>Ses düzeyi <input id="duzey" type="range" min="0" max="100" value="45"></label></div>
 <div id="sure"></div>
 <div id="durum">Butona basın ve konuşun.</div>
 <div id="yollar"><a class="wa" id="yWa" target="_blank" rel="noopener" hidden></a></div>
-<form class="form" id="iletForm" novalidate><label for="ilet" id="iletAd">E-posta adresiniz</label><input id="ilet"><div class="uyari" id="iletUyari" aria-live="polite"></div><button>Bilgileri gönder</button><small>Bilgileriniz <a href="https://www.inovatifsan.com/sayfa/kvkk-politikamiz" target="_blank" rel="noopener">KVKK metnimize</a> göre işlenir.</small></form>
+<form class="form" id="iletForm" novalidate><label for="ilet" id="iletAd">E-posta adresiniz</label><input id="ilet"><label for="zaman" id="zamanAd" hidden>Sizi ne zaman arayalım?</label><select id="zaman" hidden><option>Fark etmez</option><option>Öğleden önce</option><option>Öğleden sonra</option></select><div class="uyari" id="iletUyari" aria-live="polite"></div><button id="iletTus">Bilgileri gönder</button><small>Bilgileriniz <a href="https://www.inovatifsan.com/sayfa/kvkk-politikamiz" target="_blank" rel="noopener">KVKK metnimize</a> göre işlenir.</small></form>
 <div id="ekran" aria-live="polite"></div>
 <div id="kayit"><p>Görüşme yazısı burada görünecek.</p></div>
 <form class="form" id="yaziForm"><label for="soru">Sorunuzu yazın</label><input id="soru" maxlength="500" autocomplete="off" enterkeyhint="send"><button>Gönder</button></form>
@@ -60,6 +70,21 @@ const KATALOG_UC='https://jpzkp3cr.rpcld.co/webhook/sesli-ajan-katalog',YAZI_UC=
 let katalog=[],gosterilen=[],iletKanal='eposta',sonIstek='',sonHareket=0,uyarildi=false,bekliyor=false;
 const lira=n=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
 const katalogSoz=fetch(KATALOG_UC).then(r=>r.json()).then(j=>{katalog=Array.isArray(j.urunler)?j.urunler:[]}).catch(()=>{});
+/* Kutucuklar (30.12.2026, İsmail Can): ilk ürün kartı gelince görüşme düğmesinin altında açılır. Hiçbiri yapay zekâ çağırmaz; yalnız "Karşılaştır" açık görüşmeye tek cümle yazar. */
+let tiklama=[],hizliMi=false;
+const kutu=x=>document.querySelector('#kutular [data-is="'+x+'"]');
+function waLink(giris){return'https://wa.me/'+HAT+'?text='+encodeURIComponent(giris+'\n\n'+gosterilen.slice(-4).map(u=>u.ad+'\n'+lira(u.fiyat)+'\n'+u.link).join('\n\n')+(SITE&&oturum?'\n\nGörüşme no: '+oturum:''))}
+function kutuGuncelle(){const n=Math.min(4,gosterilen.length);al('kutular').classList.toggle('ac',n>0);document.body.classList.toggle('urunlu',n>0);if(!n)return;
+al('kutuBaslik').textContent=n>1?'Size önerilen '+n+' ürün için:':'Size önerilen ürün için:';
+kutu('whatsapp').href=waLink('Merhaba, dijital asistanınızla görüştüm. Bana önerilen ürünler:');
+kutu('showroom').href=waLink('Merhaba, şu ürünleri Kavacık showroom\'unuzda görmek istiyorum. Ne zaman gelebilirim?');
+kutu('teklif').href=waLink('Merhaba, firmamız için şu ürünlere teklif almak istiyorum.\nFirma adı:\nAdet:');
+const kars=acik&&gosterilen.length>1;kutu('karsilastir').hidden=!kars;kutu('teklif').classList.toggle('tek',!kars)}
+function kutuBas(is){tiklama.push(is);hareket();
+if(is==='eposta')iletAc('eposta','',true);else if(is==='arama')iletAc('arama','',true);
+else if(is==='karsilastir'&&ws&&ws.readyState===1){const l=gosterilen.slice(-3).map(u=>u.ad).join(', ');sustur();satir=null;satirKim='';yaz('Siz','Bu ürünleri karşılaştırır mısınız?');satir=null;satirKim='';
+ws.send(JSON.stringify({realtimeInput:{text:'Müşteri ekrandaki Karşılaştır kutucuğuna bastı. Şu ürünleri müşterinin anlattığı işe göre en çok üç cümleyle karşılaştır ve hangisini önerdiğini söyle: '+l}}))}
+kayitGonder()}
 /* WhatsApp metinleri yapay zekâ kullanmadan burada kurulur; mesajı müşteri kendisi gönderdiği için numara istemeye gerek kalmaz. */
 function linkleriKur(){const l=gosterilen.slice(-4).map(u=>u.ad+'\n'+lira(u.fiyat)+'\n'+u.link).join('\n\n');
 al('yWa').href='https://wa.me/'+HAT+'?text='+encodeURIComponent('Merhaba, dijital asistanınızla görüştüm.'+(l?' Bana önerilen ürünler:\n\n'+l:' Vakum makineleri hakkında bilgi almak istiyorum.')+(SITE&&oturum?'\n\nGörüşme no: '+oturum:''))}
@@ -67,13 +92,13 @@ function ekranaGonder(kodlar,maddeler){const yeni=(kodlar||[]).slice(0,3).map(x=
 yeni.forEach(u=>{if(gosterilen.includes(u))return;gosterilen.push(u);const a=document.createElement('a');a.className='kart';a.dataset.kod=u.kod;a.href=u.link;a.target='_blank';a.rel='noopener';const r=document.createElement('img');r.src=u.resim;r.alt='';r.onerror=()=>r.remove();const g=document.createElement('div'),b=document.createElement('strong'),f=document.createElement('span'),e=document.createElement('em');b.textContent=u.ad;f.textContent=lira(u.fiyat)+(u.stok?'':', stokta yok');e.textContent='Ürünü incele';g.append(b,f,e);a.append(r,g);ekran.prepend(a)});
 gosterilen=gosterilen.slice(-6);while(ekran.querySelectorAll('.kart').length>6)[...ekran.querySelectorAll('.kart')].pop().remove();
 const m=(maddeler||[]).map(x=>String(x).slice(0,140)).filter(Boolean).slice(0,5);if(m.length&&yeni.length){const eski=ekran.querySelector('.madde');if(eski)eski.remove();const ul=document.createElement('ul');ul.className='madde';m.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});ekran.prepend(ul)}
-linkleriKur();return yeni}
-function iletAc(kanal,istek){iletKanal=kanal==='whatsapp'?'whatsapp':'eposta';if(istek)sonIstek=String(istek).slice(0,600);const p=iletKanal==='eposta',i=al('ilet');al('iletAd').textContent=p?'E-posta adresiniz':'WhatsApp numaranız';i.type=p?'email':'tel';i.autocomplete=p?'email':'tel';i.value='';al('iletUyari').textContent='';al('iletForm').classList.add('ac');al('iletForm').scrollIntoView({block:'center'})}
+linkleriKur();kutuGuncelle();return yeni}
+function iletAc(kanal,istek,hizli){iletKanal=['whatsapp','arama'].includes(kanal)?kanal:'eposta';hizliMi=!!hizli||(SITE&&iletKanal==='eposta'&&gosterilen.length>0);sonIstek=istek?String(istek).slice(0,600):'';const p=iletKanal==='eposta',c=iletKanal==='arama',i=al('ilet');al('iletAd').textContent=p?'E-posta adresiniz':c?'Telefon numaranız':'WhatsApp numaranız';i.type=p?'email':'tel';i.autocomplete=p?'email':'tel';i.value='';al('zaman').hidden=al('zamanAd').hidden=!c;al('iletTus').textContent=c?'Beni arayın':p&&hizliMi?'Ürünleri e-postama gönder':'Bilgileri gönder';al('iletUyari').textContent='';al('iletForm').classList.add('ac');al('iletForm').scrollIntoView({block:'center'})}
 /* Ekrandaki bölümler hazır durmaz; yalnız görüşmede danışman açınca görünür. Dönen metin danışmana ne açıldığını söyler. */
 function dugmeAc(yazi){const a=al('yWa');a.textContent=yazi;a.hidden=false;a.scrollIntoView({block:'center'})}
 function bolumAc(kanal,istek){linkleriKur();
 if(kanal==='temsilci'){dugmeAc('Ekibimize WhatsApp\'tan yazın');return'Ekranda "Ekibimize WhatsApp\'tan yazın" düğmesi açıldı. Müşteriye ona basmasını söyle.'}
-if(kanal==='whatsapp'){dugmeAc(gosterilen.length?'Linkleri WhatsApp\'ıma al':'WhatsApp\'tan devam et');return'Ekranda yeşil WhatsApp düğmesi açıldı. Şunu söyle: "Ekrandaki yeşil düğmeye basın, linkler WhatsApp\'ınızda hazır yazılı açılır, gönder deyin yeter." Numara isteme. Müşteri düğmeye basamıyorsa numarasını sesli al, doğrulat ve bilgi_gonder aracını çağır.'}
+if(kanal==='whatsapp'){if(gosterilen.length){const b=kutu('whatsapp');b.classList.remove('parla');void b.offsetWidth;b.classList.add('parla');b.scrollIntoView({block:'center'})}else dugmeAc('WhatsApp\'tan devam et');return'Ekranda yeşil WhatsApp düğmesi açıldı. Şunu söyle: "Ekrandaki yeşil düğmeye basın, linkler WhatsApp\'ınızda hazır yazılı açılır, gönder deyin yeter." Numara isteme. Müşteri düğmeye basamıyorsa numarasını sesli al, doğrulat ve bilgi_gonder aracını çağır.'}
 if(kanal==='yazili'&&SITE){dugmeAc('WhatsApp\'tan yazışın');return'Ekranda "WhatsApp\'tan yazışın" düğmesi açıldı. Müşteriye oradan yazarak devam edebileceğini söyle.'}
 if(kanal==='yazili'){al('yaziForm').classList.add('ac');al('yaziForm').scrollIntoView({block:'center'});return'Ekranda yazı alanı açıldı. Müşteriye sorusunu oraya yazabileceğini söyle.'}
 iletAc(kanal,istek);return'Ekranda form açıldı. Müşteriye e-posta adresini oraya yazmasını söyle, sesli isteme.'}
@@ -128,7 +153,7 @@ const i=a.sade.indexOf(k);if(i>=0&&kavanozIster&&!makinesiVar&&a.set.length)retu
 /* Kavanoz isteyen müşteride set gösterildiyse aynı makinenin haznesiz kartı ekrandan ve WhatsApp listesinden çıkar. */
 function eskiKartlar(kodlar){return kavanozIster?AILELER.filter(a=>[...a.set,...(a.cift||[])].some(k=>kodlar.includes(k))).flatMap(a=>a.sade).filter(k=>!kodlar.includes(k)):[]}
 /* URUN-SEC-SONU */
-function kartKaldir(kodlar){kodlar.map(kayitBul).filter(Boolean).forEach(u=>{gosterilen=gosterilen.filter(x=>x!==u);al('ekran').querySelectorAll('.kart').forEach(a=>{if(a.dataset.kod===u.kod)a.remove()})})}
+function kartKaldir(kodlar){kodlar.map(kayitBul).filter(Boolean).forEach(u=>{gosterilen=gosterilen.filter(x=>x!==u);al('ekran').querySelectorAll('.kart').forEach(a=>{if(a.dataset.kod===u.kod)a.remove()})});kutuGuncelle()}
 function urunGoster(kodlar,maddeler){kartKaldir(eskiKartlar(kodlar));return ekranaGonder(kodlar,maddeler)}
 function istekBul(metin){const t=sade(metin),gonder=/gönder|ilet|yolla|paylaş|(?<!\p{L})at(ar|sana|in|iver)?(?!\p{L})/u.test(t);
 if(/(whats?\s?app|vats?\s?ap|wats?\s?ap)/.test(t)&&gonder)return'whatsapp';if(/(mail|e-?\s?posta|meyil)/.test(t)&&gonder)return'eposta';if(/temsilci|yetkili|insanla görüş/.test(t))return'temsilci';if(/yaziş(mak|alim|abilir)|yazarak|yazili (konuş|görüş)|konuşamiyorum/.test(t))return'yazili';return''}
@@ -146,7 +171,7 @@ let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,dugum=null,siradaki=0,
 let tampon=0.32,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
 function taniYaz(){tani.textContent=(bosluk||kesme)?('Tanı: ses boşluğu '+bosluk+', araya girme '+kesme):''}
 function islemGonder(veri){try{return fetch(ISLEM,{method:'POST',keepalive:true,body:new URLSearchParams({k:k,veri:JSON.stringify(veri)})}).catch(()=>{})}catch(e){return Promise.resolve()}}
-function kayitGonder(){if(dokum.length<2)return;sonKayit=Date.now();islemGonder({islem:'kayit',oturum:oturum,yazi:dokum,sure:Math.round(gecenMs()/1000),ziyaret:Object.assign({urunler:gosterilen.map(u=>u.kod).join(', ')},ziyaret),tani:{bosluk:bosluk,kesme:kesme,yanki:yanki,tampon:tampon,talep:talepler,hz:calCtx?calCtx.sampleRate:0,ses:sesSec.value,cikis:cikis,mod:ARAMA?'arama':'sayfa',ua:navigator.userAgent.slice(0,120)}})}
+function kayitGonder(){if(dokum.length<2)return;sonKayit=Date.now();islemGonder({islem:'kayit',oturum:oturum,yazi:dokum,sure:Math.round(gecenMs()/1000),ziyaret:Object.assign({urunler:gosterilen.map(u=>u.kod).join(', '),tiklama:tiklama.join(', ')},ziyaret),tani:{bosluk:bosluk,kesme:kesme,yanki:yanki,tampon:tampon,talep:talepler,hz:calCtx?calCtx.sampleRate:0,ses:sesSec.value,cikis:cikis,mod:ARAMA?'arama':'sayfa',ua:navigator.userAgent.slice(0,120)}})}
 /* Ses çıkışı: telefonda ahize bulunursa oraya verilir. Tarayıcı ahizeyi listelemiyorsa ses hoparlörden gelir. */
 async function ahizeSec(){try{const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');
 const yol=(sesEl&&sesEl.setSinkId)?'ses-ogesi':((calCtx&&calCtx.setSinkId)?'baglam':'yok');cikis='yol='+yol+' ; '+l.map(d=>(d.label||'?')+'#'+String(d.deviceId).slice(0,8)).join(' | ').slice(0,300);
@@ -193,7 +218,7 @@ s.onopen=()=>s.send(JSON.stringify({setup:{model:j.model}}));
 s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
 if(d.setupComplete){hazir=true;clearTimeout(sayac);konusmaT=Date.now();if(SITE){clearTimeout(sinirZ);clearTimeout(uyariZ);uyariZ=setTimeout(()=>{durum.textContent='Görüşme 30 saniye sonra bitecek.'},SURE_SINIRI-30000);sinirZ=setTimeout(()=>{linkleriKur();dugmeAc('WhatsApp\'tan devam et');bitir('Görüşme süremiz doldu. WhatsApp\'tan devam edebiliriz.')},SURE_SINIRI);try{localStorage.setItem('gorusmeSayisi',ziyaret.kacinci)}catch(_){}}dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(yankiSuz(x.data)),mimeType:'audio/pcm;rate=16000'}}}))};
 s.send(JSON.stringify({realtimeInput:{text:dokum.length>1?'Görüşmeye devam ediliyor. Önceki konuşma:\n'+dokum.slice(-12).map(x=>x.kim+': '+x.metin.slice(0,300)).join('\n'):'Arama bağlandı. Talimatındaki AÇILIŞ cümlesini söyle ve müşteriyi dinle.'}}));hareket();clearInterval(bosta);bosta=setInterval(bostaBak,3000);
-tus.disabled=false;tus.classList.add('acik');tus.textContent=ARAMA?'Kapat':'Görüşmeyi bitir';durum.textContent=ARAMA?'':'Bağlandı, konuşabilirsiniz.';
+tus.disabled=false;tus.classList.add('acik');tus.textContent=ARAMA?'Kapat':'Görüşmeyi bitir';durum.textContent=ARAMA?'':'Bağlandı, konuşabilirsiniz.';kutuGuncelle();
 if(ARAMA){basT=Date.now();clearInterval(sayac);sayac=setInterval(()=>{const t=Math.floor((Date.now()-basT)/1000);sure.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);ahizeSec().then(a=>{if(acik)durum.textContent=a?'Ses ahizede':'Ses hoparlörde'});try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>{kilit=x}).catch(()=>{})}catch(e){}}
 if(j.tarih&&!SITE)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
 if(d.toolCall){
@@ -247,7 +272,7 @@ if(!j.token)throw new Error(j.hata||'Token alınamadı');
 baglan(j,0);
 }catch(err){bitir('Hata: '+err.message)}}
 function bitir(msg){clearTimeout(sinirZ);clearTimeout(uyariZ);if(konusmaT){konusmaMs=gecenMs();konusmaT=0}if(acik)kayitGonder();try{if(sesEl){sesEl.pause();sesEl.srcObject=null}}catch(e){}sesEl=null;acik=false;clearInterval(bosta);clearInterval(sayac);sayac=null;try{kilit&&kilit.release()}catch(e){}kilit=null;const s=ws;ws=null;try{s&&s.close()}catch(e){}sustur();if(akis)akis.getTracks().forEach(t=>t.stop());akis=null;dugum=null;try{micCtx&&micCtx.close()}catch(e){}micCtx=null;try{calCtx&&calCtx.close()}catch(e){}calCtx=null;kazanc=null;
-tus.disabled=false;tus.classList.remove('acik');tus.textContent=ARAMA?'Ara':'Görüşmeyi başlat';durum.textContent=msg||'Görüşme bitti.';satir=null}
+tus.disabled=false;tus.classList.remove('acik');tus.textContent=ARAMA?'Ara':'Görüşmeyi başlat';durum.textContent=msg||'Görüşme bitti.';satir=null;kutuGuncelle()}
 duzey.addEventListener('input',e=>{if(kazanc)kazanc.gain.value=e.target.value/100;try{localStorage.setItem('duzey',e.target.value)}catch(_){}});
 sesSec.addEventListener('change',e=>{try{localStorage.setItem('ses2',e.target.value)}catch(_){}});
 if(SITE){sesSec.value='Achird';duzey.value=70}else try{const a=localStorage.getItem('duzey'),b=localStorage.getItem('ses2');if(a)duzey.value=a;if(b)sesSec.value=b}catch(_){}
@@ -264,8 +289,12 @@ al('ilet').addEventListener('input',()=>{al('iletUyari').textContent=''});
 al('iletForm').addEventListener('submit',e=>{e.preventDefault();const v=al('ilet').value.trim(),p=iletKanal==='eposta',n=v.replace(/\D/g,'');
 if(p?!/^[^@\s,;]+@[^@\s,;]+\.[a-z]{2,}$/i.test(v):!/^(0090|90|0)?5\d{9}$/.test(n)){al('iletUyari').textContent=p?'E-posta adresini kontrol edin.':'Cep numaranızı 05 ile başlayarak yazın.';return}
 if(!gosterilen.length&&dokum.length<2){al('iletUyari').textContent='Önce sorunuzu sorun, cevabını gönderelim.';return}
+if(hizliMi){talepler++;const z=al('zaman').value;
+islemGonder({islem:'gonder',hizli:iletKanal==='arama'?'arama':'urunler',zaman:z,oturum:oturum,kanal:iletKanal,telefon:p?'':n,eposta:p?v:'',ad:'',istek:sonIstek||(p?'Önerilen ürünler e-postayla istendi':'Aranmak istiyor, zaman: '+z),kodlar:gosterilen.map(u=>u.kod),yazi:dokum.slice(-40)});
+al('iletForm').classList.remove('ac');const m=p?'Ürünler '+v+' adresine gönderiliyor. Birkaç dakikada gelmezse gereksiz klasörüne bakın.':'Talebiniz ekibimize iletildi. Mesai saatlerinde '+v+' numarasından sizi ararız.';notYaz(m);if(!acik)durum.textContent=m;hareket();return}
 if(!oturum)oturum=Date.now().toString(36);talepler++;const istek=sonIstek||(gosterilen.length?'Görüşmede konuşulan ürünlerin bilgisi ve fiyatı: '+gosterilen.map(u=>u.ad).join(', '):'Görüşmede konuşulan konunun yazılı özeti');
 islemGonder({islem:'gonder',oturum:oturum,kanal:iletKanal,telefon:p?'':n,eposta:p?v:'',ad:'',istek:istek,kodlar:gosterilen.map(u=>u.kod),yazi:dokum.slice(-40)});al('iletForm').classList.remove('ac');notYaz(SITE?'Talebiniz ekibimize iletildi, size yazılı dönüş yapacaklar ('+v+').':'Talebiniz alındı ('+v+').');hareket()});
+document.querySelectorAll('#kutular [data-is]').forEach(b=>b.addEventListener('click',()=>kutuBas(b.dataset.is)));
 linkleriKur();
 addEventListener('pagehide',()=>{if(acik)kayitGonder()});
 if(k&&!cerceve&&!SITE)onTok=tokenHazirla();
