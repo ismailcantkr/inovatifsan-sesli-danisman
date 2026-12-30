@@ -160,6 +160,11 @@ function eskiKartlar(kodlar){return kavanozIster?AILELER.filter(a=>[...a.set,...
 /* URUN-SEC-SONU */
 function kartKaldir(kodlar){kodlar.map(kayitBul).filter(Boolean).forEach(u=>{gosterilen=gosterilen.filter(x=>x!==u);al('ekran').querySelectorAll('.kart').forEach(a=>{if(a.dataset.kod===u.kod)a.remove()})});kutuGuncelle()}
 function urunGoster(kodlar,maddeler){kartKaldir(eskiKartlar(kodlar));return ekranaGonder(kodlar,maddeler)}
+/* 30.12.2026 (İsmail Can): müşterinin kendi makinesine hazne uyumu konuşulunca uyum rehberinin linki ve fotoğraf için WhatsApp düğmesi açılır. Modele bırakılmaz; danışman "uyum rehberi" ya da "uyum listesi" deyince sayfa açar. */
+const REHBER='https://www.inovatifsan.com/sayfa/kavanoz-vakumlama-haznesi-uyum-rehberi';
+const rehberSozu=metin=>/uyum(luluk)? (rehber|liste)/.test(sade(metin));
+function rehberAc(){const ekran=al('ekran');if(!ekran.querySelector('.rehber')){const a=document.createElement('a');a.className='kart rehber';a.href=REHBER;a.target='_blank';a.rel='noopener';const g=document.createElement('div'),b=document.createElement('strong'),f=document.createElement('span'),e=document.createElement('em');b.textContent='Kavanoz vakumlama haznesi uyum rehberi';f.textContent='Makinenizin markasını ve modelini listede kontrol edin.';e.textContent='Listeyi aç';g.append(b,f,e);a.append(g);ekran.prepend(a);tiklama.push('uyum rehberi açıldı');a.addEventListener('click',()=>{tiklama.push('uyum rehberi');kayitGonder()})}
+dugmeAc('Makine bilgisini WhatsApp\'tan gönderin');al('yWa').href='https://wa.me/'+HAT+'?text='+encodeURIComponent('Merhaba, kavanoz vakumlama haznesinin makineme uyumunu sormak istiyorum.\nMakinemin markası ve modeli:\nVakum hortumu var mı:\nHortum ucunun ya da makinedeki hortum girişinin fotoğrafını ekliyorum.'+(SITE&&oturum?'\n\nGörüşme no: '+oturum:''))}
 function istekBul(metin){const t=sade(metin),gonder=/gönder|ilet|yolla|paylaş|(?<!\p{L})at(ar|sana|in|iver)?(?!\p{L})/u.test(t);
 if(/(whats?\s?app|vats?\s?ap|wats?\s?ap)/.test(t)&&gonder)return'whatsapp';if(/(mail|e-?\s?posta|meyil)/.test(t)&&gonder)return'eposta';if(/temsilci|yetkili|insanla görüş/.test(t))return'temsilci';if(/yaziş(mak|alim|abilir)|yazarak|yazili (konuş|görüş)|konuşamiyorum/.test(t))return'yazili';return''}
 /* Danışman "linkleri WhatsApp'ınıza göndereyim mi" diye sorup müşteri kısaca "evet", "olur" ya da "WhatsApp" derse de bölüm açılır. */
@@ -170,7 +175,7 @@ const KACAK=/<tool_code>[\s\S]*?(<\/tool_code>|$)/g;
 let yazilan=0;function danismanYaz(parca){turMetin+=parca||'';const t=turMetin.replace(KACAK,'').replace(/<[a-z_/]*$/,'');if(t.length>yazilan){yaz('Danışman',t.slice(yazilan));yazilan=t.length}}
 function turBitti(){const m=turMetin;turMetin='';yazilan=0;const c=musteriMetin;musteriMetin='';musteriDinle(c);
 const kacak=(m.match(KACAK)||[]).join(' '),kodlar=[...kacak.matchAll(/['"]([^'"]+)['"]/g)].map(x=>x[1]).filter(x=>katalog.some(u=>u.kod===x)),maddeler=((kacak.match(/maddeler\s*=\s*\[([^\]]*)\]/)||[])[1]||'').split(/['"]\s*,\s*['"]/).map(x=>x.replace(/['"]/g,'').trim()).filter(Boolean),soz=m.replace(KACAK,'');
-katalogSoz.then(()=>{const bulunan=[...new Set([...kodDuzelt(kodlar,soz),...urunBul(soz)])];if(bulunan.length)urunGoster(bulunan,maddeler);if(c.trim()||m){if(!bolumAcildi){const i=istekBul(c)||teklifCevabi(c);if(i)bolumAc(i,'')}bolumAcildi=false;if(c.trim())teklif='';const y=teklifBul(m.replace(KACAK,''));if(y)teklif=y}})}
+katalogSoz.then(()=>{const bulunan=[...new Set([...kodDuzelt(kodlar,soz),...urunBul(soz)])];if(bulunan.length)urunGoster(bulunan,maddeler);if(c.trim()||m){if(!bolumAcildi){const i=istekBul(c)||teklifCevabi(c);if(i)bolumAc(i,'')}bolumAcildi=false;if(c.trim())teklif='';const y=teklifBul(m.replace(KACAK,''));if(y)teklif=y}if(rehberSozu(soz))rehberAc()})}
 const WSU='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
 let kazanc=null,ws=null,micCtx=null,akis=null,calCtx=null,dugum=null,siradaki=0,kaynaklar=[],satir=null,satirKim='',acik=false,sesGeldi=false;
 let tampon=0.32,turIci=false,bosluk=0,kesme=0,yanki=0,dokum=[],oturum='',talepler=0;
@@ -286,7 +291,7 @@ async function yaziSor(q){if(bekliyor)return;q=q.trim();if(!q)return;if(acik)bit
 const gecmis=dokum.slice(-16);satir=null;yaz('Siz',q);satir=null;bekliyor=true;durum.textContent='Cevap yazılıyor...';al('yaziForm').classList.add('ac');
 try{const kes=new AbortController(),z=setTimeout(()=>kes.abort(),45000);const r=await fetch(YAZI_UC,{method:'POST',signal:kes.signal,body:new URLSearchParams({k:k,veri:JSON.stringify({oturum:oturum,gecmis:gecmis,soru:q})})});clearTimeout(z);const j=await r.json();if(!j.cevap)throw new Error('cevap yok');
 satirKim='';yaz('Danışman',j.cevap);if(j.blog&&j.blog.startsWith('https://www.inovatifsan.com/')){const a=document.createElement('a');a.href=j.blog;a.target='_blank';a.rel='noopener';a.textContent=' Yazının tamamı';satir.appendChild(a)}
-await katalogSoz;musteriDinle(q);urunGoster(kodDuzelt(j.kodlar,j.cevap));if(j.ekran)bolumAc(j.ekran,'');durum.textContent='Yazmaya devam edebilir ya da konuşabilirsiniz.'}
+await katalogSoz;musteriDinle(q);urunGoster(kodDuzelt(j.kodlar,j.cevap));if(j.ekran)bolumAc(j.ekran,'');if(rehberSozu(j.cevap))rehberAc();durum.textContent='Yazmaya devam edebilir ya da konuşabilirsiniz.'}
 catch(e){notYaz('Şu an cevap yazılamadı. Ekibimize WhatsApp\'tan yazabilirsiniz.');bolumAc('temsilci','');durum.textContent=''}
 bekliyor=false;satir=null;satirKim='';kayitGonder()}
 al('yaziForm').addEventListener('submit',e=>{e.preventDefault();if(bekliyor)return;const i=al('soru'),q=i.value;i.value='';yaziSor(q)});
