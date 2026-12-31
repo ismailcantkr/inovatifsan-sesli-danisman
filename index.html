@@ -151,7 +151,10 @@ if(makinesiVar&&/hazne/.test(t)&&!SET_SOZU.test(t)&&!tutarlar.length)return['İN
 const k=AILELER.filter(a=>a.re.test(t)).flatMap(a=>aileSec(a,t,cumleler.filter(c=>a.re.test(c)).join(' '),tutarlar));
 if(!k.length&&/kavanoz vakumlama hazne|haznemiz/.test(t))k.push('İN-KVH-G');return[...new Set(k)].slice(0,3)}
 /* Modelin verdiği kod da aynı süzgeçten geçer: metinde adı geçen makinede yukarıdaki seçim, geçmeyende müşterinin isteği geçerlidir. */
-function kodDuzelt(kodlar,metin){const t=sade(metin||''),bulunan=urunBul(metin||'');const l=(kodlar||[]).map(x=>String(x).trim()).flatMap(k=>{
+/* Torbada asistan kod yerine tür ve ölçü yazar ("düz 20x30", "tırtıklı 20x30", "rulo 20"); burada ürün koduna çevrilir (31.12.2026). */
+function torbaKodu(k){const x=String(k).toLowerCase().replace(/ı/g,'i').replace(/ü/g,'u'),o=(x.match(/(\d+)\s*x\s*(\d+)/)||[]).slice(1,3).join('x'),r=/rulo/.test(x)&&(x.match(/\d+/)||[])[0];
+const u=katalog.find(u=>{const a=u.ad;return r?/^Rulo/.test(a)&&new RegExp('\\b'+r+' cm').test(a):!!o&&!/^Rulo/.test(a)&&new RegExp('\\b'+o+' cm').test(a)&&(/duz/.test(x)?/Düz/.test(a):/Tırtıklı/.test(a))});return u&&/^(duz|tirtikli|rulo)/.test(x.trim())?u.kod:k}
+function kodDuzelt(kodlar,metin){kodlar=(kodlar||[]).map(torbaKodu);const t=sade(metin||''),bulunan=urunBul(metin||'');const l=(kodlar||[]).map(x=>String(x).trim()).flatMap(k=>{
 const a=AILELER.find(x=>[x.sade,x.set,x.cift||[],x.kap||[]].some(y=>y.includes(k)));if(!a)return[k];
 const ayni=bulunan.filter(b=>[...a.sade,...a.set,...(a.cift||[]),...(a.kap||[])].includes(b));if(a.re.test(t)&&ayni.length){const n=[a.sade,a.set,a.cift||[],a.kap||[]].find(y=>y.includes(k));return ayni.some(b=>n.includes(b))?[k]:ayni}
 const i=a.sade.indexOf(k);if(i>=0&&kavanozIster&&!makinesiVar&&a.set.length)return[a.set[Math.min(i,a.set.length-1)]];return[k]});return[...new Set(l)]}
@@ -226,7 +229,7 @@ const tavanMi=n=>/spend(ing)?[ -]?(cap|limit)|billing/i.test(n||'');
 let bildirildi=false;function baglantiBildir(kod,neden){if(!SITE||bildirildi)return;bildirildi=true;islemGonder({islem:'baglanti',oturum:oturum,kod:kod,neden:String(neden||'').slice(0,200)})}
 function siteBaglanamadi(h){linkleriKur();dugmeAc('Ekibimize WhatsApp\'tan yazın');bitir(KAPALI[h]||'Şu an bağlanamadık. Ekibimize WhatsApp\'tan yazabilirsiniz.')}
 async function tokenAl(m){
-const r=await fetch(UC+'?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(sesSec.value)+'&y=1&m='+m+(SITE?'&o='+encodeURIComponent(oturum):'')+(bekle?'&b='+encodeURIComponent(bekle):''),{cache:'no-store'});
+const r=await fetch(UC+'?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(sesSec.value)+'&y=1&g=1&m='+m+(prm.get('kucuk')?'&kucuk=1':'')+(SITE?'&o='+encodeURIComponent(oturum):'')+(bekle?'&b='+encodeURIComponent(bekle):''),{cache:'no-store'});
 try{return await r.json()}catch(e){return{hata:'Sunucu cevabı okunamadı ('+r.status+')'}}}
 function baglan(j,m){
 sesGeldi=false;let hazir=false,gecti=false,kapali=false;
@@ -248,10 +251,13 @@ if(ARAMA){basT=Date.now();clearInterval(sayac);sayac=setInterval(()=>{const t=Ma
 if(j.tarih&&!SITE)alt.textContent='Deneme sürümü, fiyat listesi '+j.tarih;return}
 if(d.toolCall){
 /* bilgi_gonder hemen cevaplanır (mesaj arkada hazırlanır); resmi_kaynak_ara n8n'den sonucu bekler, en çok 14 saniye. */
-(d.toolCall.functionCalls||[]).forEach(f=>{const ham=f.args||{},a=f.name==='resmi_kaynak_ara'?ham:talepCoz(ham);
+(d.toolCall.functionCalls||[]).forEach(f=>{const ham=f.args||{},a=(f.name==='resmi_kaynak_ara'||f.name==='bilgi_ara')?ham:talepCoz(ham);
 const cevapla=r=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}}))};
 if(f.name==='ekrana_gonder'){katalogSoz.then(()=>{musteriDinle(musteriMetin);const y=urunGoster(kodDuzelt(Array.isArray(ham.kodlar)?ham.kodlar:[ham.kodlar],turMetin),ham.maddeler);cevapla({sonuc:y.length?'Ekranda gösterildi: '+y.map(u=>u.ad).join(', ')+'. Özellikleri sesli sayma.':'Bu kod bulunamadı, ekranda bir şey açılmadı. Ekrana gönderdim deme; bilgiyi sesli söyle.'})})}
 else if(f.name==='iletisim_ekrani'){bolumAcildi=true;cevapla({sonuc:bolumAc(ham.kanal,ham.istek)})}
+/* bilgi_ara (31.12.2026): bilgi bankası asistanın üzerinde durmaz, sorulunca n8n'den gelir; böylece her cevapta yeniden ücretlenmez. */
+else if(f.name==='bilgi_ara'){const yok={sonuc:'Kayda şu an ulaşılamadı. Rakam uydurma; "Bunu teknik ekibimiz netleştirsin" de.'};let bitti=false;const son=r=>{if(bitti)return;bitti=true;hareket();cevapla(r)};setTimeout(()=>son(yok),6000);
+fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'bilgi',oturum:oturum,soru:String(ham.soru||ham.query||musteriMetin||'').slice(0,300)})})}).then(r=>r.json()).then(j=>son({sonuc:j.sonuc||yok.sonuc})).catch(()=>son(yok))}
 else if(f.name!=='resmi_kaynak_ara'&&(a.eposta||a.telefon)){talepler++;islemGonder({islem:'gonder',oturum:oturum,kanal:a.kanal||'',telefon:a.telefon||'',eposta:a.eposta||'',ad:a.ad||'',istek:a.istek||'',kodlar:gosterilen.map(u=>u.kod),yazi:dokum.slice(-40)});notYaz('Bilgi talebi alındı ('+(a.kanal==='eposta'?'e-posta: '+(a.eposta||''):'WhatsApp: '+(a.telefon||''))+').');cevapla({sonuc:SITE?'Talep ekibimize iletildi. Müşteriye "Talebinizi ekibimize ilettim, size yazılı dönüş yapacaklar" de; gönderdim deme.':'Talep kaydedildi.'})}
 else if(f.name==='resmi_kaynak_ara'){const yok={sonuc:'Resmi kaynağa şu an ulaşılamadı. Kurum adı söyleme; bilgi bankasındaki bilgiyi söyle.'};let bitti=false;const son=r=>{if(bitti)return;bitti=true;cevapla(r)};setTimeout(()=>son(yok),14000);
 fetch(ISLEM,{method:'POST',body:new URLSearchParams({k:k,veri:JSON.stringify({islem:'kaynak',oturum:oturum,soru:a.soru||''})})}).then(r=>r.json()).then(j=>{notYaz('Resmi kaynak arandı'+(j.resmi&&j.resmi.length?': '+j.resmi.join(', '):': bulunamadı')+'.');son({sonuc:j.sonuc||yok.sonuc})}).catch(()=>son(yok))}
