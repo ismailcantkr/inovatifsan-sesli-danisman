@@ -220,7 +220,11 @@ function yankiSuz(ab){if(!ESIK||!caliyor())return ab;const a=new Int16Array(ab);
 const isci=`class P extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(640);this.n=0;this.o=sampleRate/16000;this.t=0;this.s=0;this.c=0}process(i){const c=i[0]&&i[0][0];if(c){for(let j=0;j<c.length;j++){this.s+=c[j];this.c++;this.t+=1;if(this.t>=this.o){this.t-=this.o;let v=this.s/this.c;this.s=0;this.c=0;if(v>1)v=1;else if(v<-1)v=-1;this.b[this.n++]=v<0?v*32768:v*32767;if(this.n===640){const a=this.b.slice(0);this.port.postMessage(a.buffer,[a.buffer]);this.n=0}}}}return true}}registerProcessor('p',P)`;
 const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
 if(cerceve&&!SITE){durum.innerHTML='';const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='Mikrofon için sayfayı Chrome\u2019da açın';a.style.color='#9cd0ff';durum.appendChild(a)}
-const KAPALI={kapali:'Bilgi asistanımız şu an kapalı. Ekibimize WhatsApp\'tan yazabilirsiniz.',sinir:'Bilgi asistanımız bugünkü görüşme sınırına ulaştı. Ekibimize WhatsApp\'tan yazabilirsiniz.'};
+const KAPALI={kapali:'Bilgi asistanımız şu an kapalı. Ekibimize WhatsApp\'tan yazabilirsiniz.',sinir:'Bilgi asistanımız bugünkü görüşme sınırına ulaştı. Ekibimize WhatsApp\'tan yazabilirsiniz.',tavan:'Bilgi asistanımıza şu an bağlanılamıyor. Ekibimize WhatsApp\'tan yazabilirsiniz.'};
+/* 31.12.2026: Google harcama tavanı dolunca bağlantı açılmadan kapanıyor. Tekrar denemek boşunadır; sunucuya bildirilir, müşteri WhatsApp'a yönlendirilir. */
+const tavanMi=n=>/spend(ing)?[ -]?(cap|limit)|billing/i.test(n||'');
+let bildirildi=false;function baglantiBildir(kod,neden){if(!SITE||bildirildi)return;bildirildi=true;islemGonder({islem:'baglanti',oturum:oturum,kod:kod,neden:String(neden||'').slice(0,200)})}
+function siteBaglanamadi(h){linkleriKur();dugmeAc('Ekibimize WhatsApp\'tan yazın');bitir(KAPALI[h]||'Şu an bağlanamadık. Ekibimize WhatsApp\'tan yazabilirsiniz.')}
 async function tokenAl(m){
 const r=await fetch(UC+'?k='+encodeURIComponent(k)+'&ses='+encodeURIComponent(sesSec.value)+'&y=1&m='+m+(SITE?'&o='+encodeURIComponent(oturum):'')+(bekle?'&b='+encodeURIComponent(bekle):''),{cache:'no-store'});
 try{return await r.json()}catch(e){return{hata:'Sunucu cevabı okunamadı ('+r.status+')'}}}
@@ -232,12 +236,12 @@ const yedek=async()=>{if(gecti)return;gecti=true;tus.disabled=true;tus.classList
 try{const y=await tokenAl(m+1);if(ws!==s||!acik)return;
 if(hazir&&!kapali){gecti=false;return}
 if(y.token){s.onclose=null;try{s.close()}catch(e){}baglan(y,m+1);return}
-if(SITE){linkleriKur();dugmeAc('Ekibimize WhatsApp\'tan yazın');bitir('Şu an bağlanamadık. Ekibimize WhatsApp\'tan yazabilirsiniz.');return}
+if(SITE){siteBaglanamadi(y.hata);return}
 bitir('Hata: '+(y.hata||'Token alınamadı'))}catch(err){if(ws===s&&acik&&!(hazir&&!kapali))bitir('Hata: '+err.message)}};
 const sayac=setTimeout(()=>{if(ws===s&&acik&&!hazir&&j.sonraki)yedek()},7000);
 s.onopen=()=>s.send(JSON.stringify({setup:{model:j.model}}));
 s.onmessage=async e=>{if(ws!==s)return;const d=JSON.parse(typeof e.data==='string'?e.data:await e.data.text());
-if(d.setupComplete){hazir=true;clearTimeout(sayac);konusmaT=Date.now();if(SITE){clearTimeout(sinirZ);clearTimeout(uyariZ);uyariZ=setTimeout(()=>{durum.textContent='Görüşme 30 saniye sonra bitecek.'},SURE_SINIRI-30000);sinirZ=setTimeout(()=>{linkleriKur();dugmeAc('WhatsApp\'tan devam et');bitir('Görüşme süremiz doldu. WhatsApp\'tan devam edebiliriz.')},SURE_SINIRI);try{localStorage.setItem('gorusmeSayisi',ziyaret.kacinci)}catch(_){}}dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(yankiSuz(x.data)),mimeType:'audio/pcm;rate=16000'}}}))};
+if(d.setupComplete){hazir=true;clearTimeout(sayac);konusmaT=Date.now();if(SITE){islemGonder({islem:'acildi',oturum:oturum});clearTimeout(sinirZ);clearTimeout(uyariZ);uyariZ=setTimeout(()=>{durum.textContent='Görüşme 30 saniye sonra bitecek.'},SURE_SINIRI-30000);sinirZ=setTimeout(()=>{linkleriKur();dugmeAc('WhatsApp\'tan devam et');bitir('Görüşme süremiz doldu. WhatsApp\'tan devam edebiliriz.')},SURE_SINIRI);try{localStorage.setItem('gorusmeSayisi',ziyaret.kacinci)}catch(_){}}dugum.port.onmessage=x=>{if(ws===s&&s.readyState===1)s.send(JSON.stringify({realtimeInput:{audio:{data:b64(yankiSuz(x.data)),mimeType:'audio/pcm;rate=16000'}}}))};
 s.send(JSON.stringify({realtimeInput:{text:dokum.length>1?'Görüşmeye devam ediliyor. Önceki konuşma:\n'+dokum.slice(-12).map(x=>x.kim+': '+x.metin.slice(0,300)).join('\n'):'Arama bağlandı. Talimatındaki AÇILIŞ cümlesini söyle ve müşteriyi dinle.'}}));hareket();clearInterval(bosta);bosta=setInterval(bostaBak,3000);
 tus.disabled=false;tus.classList.add('acik');tus.textContent=ARAMA?'Kapat':'Görüşmeyi bitir';durum.textContent=ARAMA?'':'Bağlandı, konuşabilirsiniz.';kutuGuncelle();
 if(ARAMA){basT=Date.now();clearInterval(sayac);sayac=setInterval(()=>{const t=Math.floor((Date.now()-basT)/1000);sure.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);ahizeSec().then(a=>{if(acik)durum.textContent=a?'Ses ahizede':'Ses hoparlörde'});try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>{kilit=x}).catch(()=>{})}catch(e){}}
@@ -259,7 +263,10 @@ if(c.interrupted){kesme++;taniYaz();sustur();turBitti()}
 if(c.turnComplete){turIci=false;if(turMetin||musteriMetin)turBitti();kayitGonder()}
 ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)cal(p.inlineData.data)})};
 s.onclose=e=>{clearTimeout(sayac);kapali=true;if(ws!==s)return;
+if(SITE&&acik&&!hazir){baglantiBildir(e.code,e.reason);if(tavanMi(e.reason)){gecti=true;siteBaglanamadi('tavan');return}}
 if(acik&&!sesGeldi&&j.sonraki){yedek();return}
+if(SITE&&acik&&!hazir){siteBaglanamadi('');return}
+if(SITE&&e.code!==1000){linkleriKur();dugmeAc('WhatsApp\'tan devam et');bitir('Bağlantı kesildi. Yeniden başlatabilir ya da WhatsApp\'tan devam edebilirsiniz.');return}
 bitir(e.code===1000?'Görüşme bitti.':'Bağlantı kapandı: '+(e.reason||e.code))};
 s.onerror=()=>{}}
 /* Boşta geçen dakika da kredi harcar: 25 saniye sessizlikte uyarı yazılır, 60 saniyede görüşme kapanır. Konuşma kaydı durduğu için kaldığı yerden devam edilir. */
@@ -267,7 +274,7 @@ let bosta=null;function hareket(){sonHareket=Date.now();uyarildi=false}
 function bostaBak(){if(!acik)return;if(caliyor()){hareket();return}const t=Date.now()-sonHareket;if(t>60000)bitir('Sessizlik olduğu için görüşme kapandı. Butona basarsanız kaldığımız yerden devam ederiz.');else if(t>25000&&!uyarildi){uyarildi=true;durum.textContent='Sizi dinliyoruz.'}}
 let onTok=null;
 function tokenHazirla(){return{t:Date.now(),ses:sesSec.value,p:tokenAl(0).catch(err=>({hata:err.message}))}}
-async function basla(){
+async function basla(){bildirildi=false;
 tus.disabled=true;durum.textContent='Bağlanıyor...';acik=true;
 try{
 const AC=window.AudioContext||window.webkitAudioContext;
@@ -288,7 +295,7 @@ dugum=new AudioWorkletNode(micCtx,'p');micCtx.createMediaStreamSource(akis).conn
 let j=await tokenSoz;if(!acik)return;
 if(j.token&&Date.now()-t0>90000)j=await tokenAl(0);
 if(!acik)return;
-if(!j.token&&SITE){linkleriKur();dugmeAc('Ekibimize WhatsApp\'tan yazın');bitir(KAPALI[j.hata]||'Şu an bağlanamadık. Ekibimize WhatsApp\'tan yazabilirsiniz.');return}
+if(!j.token&&SITE){siteBaglanamadi(j.hata);return}
 if(!j.token)throw new Error(j.hata||'Token alınamadı');
 baglan(j,0);
 }catch(err){bitir('Hata: '+err.message)}}
